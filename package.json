@@ -1,0 +1,17 @@
+{
+  "name": "rupipoy-cloudflare",
+  "private": true,
+  "version": "1.0.0",
+  "type": "module",
+  "scripts": {
+    "dev": "wrangler pages dev public --r2=RECEIPTS_BUCKET",
+    "deploy": "wrangler pages deploy public"
+  },
+  "dependencies": {
+    "@clerk/backend": "^1.24.0",
+    "@neondatabase/serverless": "^0.10.4"
+  },
+  "devDependencies": {
+    "wrangler": "^3.99.0"
+  }
+}

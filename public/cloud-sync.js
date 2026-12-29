@@ -1,0 +1,62 @@
+/* Rupipoy Cloud Sync Adapter — Clerk Auth + Neon PostgreSQL + Cloudflare R2
+ * Muat script ini di index.html setelah deploy ke Cloudflare Pages.
+ * Jika dijalankan secara lokal (file://), aplikasi tetap memakai localStorage.
+ */
+window.RupipoyCloud = (() => {
+  let clerk = null;
+  let tokenGetter = async () => '';
+
+  async function api(path, opts = {}) {
+    const token = await tokenGetter();
+    const headers = { ...(opts.headers || {}) };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (opts.body && !(opts.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(opts.body);
+    }
+    const res = await fetch(path, { ...opts, headers });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+    return res.json();
+  }
+
+  async function init() {
+    if (location.protocol === 'file:') return { mode: 'local' };
+    const cfg = await fetch('/api/config').then(r => r.json()).catch(() => ({}));
+    if (!cfg.clerkPublishableKey || !window.Clerk) return { mode: 'local' };
+    clerk = window.Clerk;
+    await clerk.load({ publishableKey: cfg.clerkPublishableKey });
+    if (!clerk.user) {
+      return { mode: 'signed-out', signIn: () => clerk.openSignIn() };
+    }
+    tokenGetter = () => clerk.session.getToken();
+    const remoteState = await api('/api/state');
+    return {
+      mode: 'cloud',
+      user: clerk.user,
+      state: remoteState,
+      signOut: () => clerk.signOut()
+    };
+  }
+
+  return {
+    init,
+    loadState: () => api('/api/state'),
+    saveProfile: body => api('/api/profile', { method: 'PUT', body }),
+    addTransaction: body => api('/api/transactions', { method: 'POST', body }),
+    deleteTransaction: id => api(`/api/transactions?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    addWallet: body => api('/api/wallets', { method: 'POST', body }),
+    updateWallet: body => api('/api/wallets', { method: 'PUT', body }),
+    deleteWallet: id => api(`/api/wallets?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    saveBudget: body => api('/api/budgets', { method: 'PUT', body }),
+    deleteBudget: categoryId => api(`/api/budgets?categoryId=${encodeURIComponent(categoryId)}`, { method: 'DELETE' }),
+    addGoal: body => api('/api/goals', { method: 'POST', body }),
+    updateGoal: body => api('/api/goals', { method: 'PUT', body }),
+    deleteGoal: id => api(`/api/goals?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    async uploadReceipt(dataUrl) {
+      const blob = await (await fetch(dataUrl)).blob();
+      const form = new FormData();
+      form.append('file', blob, 'struk.jpg');
+      return api('/api/upload-receipt', { method: 'POST', body: form });
+    }
+  };
+})();
