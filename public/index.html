@@ -7,6 +7,13 @@
   <meta name="claude:search" content="Rupipoy — aplikasi pencatat keuangan cerdas dengan AI Scan Struk OCR, Catat Suara, budget, target tabungan, dan sinkronisasi cloud.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Plus+Jakarta+Sans:wght@500;600;700;800&display=swap" rel="stylesheet">
+  <link rel="manifest" href="manifest.json">
+  <link rel="apple-touch-icon" href="icon-180.png">
+  <meta name="theme-color" content="#27324F">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Rupipoy">
   <style>
 /* Rupipoy Design Tokens — "Rubah Sang Akuntan"
    Diturunkan dari maskot: bulu oranye, jas navy bergaris, dasi marun, koin emas, bulu krem. */
@@ -3168,6 +3175,7 @@ async function bootCloud() {
 bootCloud();
 
 </script>
+<script>if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 <script>document.querySelectorAll('[data-mascot]').forEach(i => i.src = ASSETS.head);</script>
 </body>
 </html>
