@@ -3089,36 +3089,80 @@ function showAuthGate(onSignIn) {
   gate.hidden = false;
   $('#clerkSignInBtn').onclick = () => onSignIn?.();
 }
+function decodeClerkDomain(pk) {
+  try {
+    const parts = String(pk || '').split('_');
+    if (parts.length < 3) return '';
+    return atob(parts[2]).replace(/\$$/, '');
+  } catch (e) { return ''; }
+}
+async function loadClerkScript(pk) {
+  if (window.Clerk) return window.Clerk;
+  const domain = decodeClerkDomain(pk);
+  const urls = [
+    domain ? `https://${domain}/npm/@clerk/clerk-js@5/dist/clerk.browser.js` : '',
+    'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js'
+  ].filter(Boolean);
+  let lastErr = null;
+  for (const url of urls) {
+    try {
+      await new Promise((res, rej) => {
+        const s = document.createElement('script');
+        s.src = url;
+        s.async = true;
+        s.crossOrigin = 'anonymous';
+        s.setAttribute('data-clerk-publishable-key', pk);
+        s.onload = () => window.Clerk ? res() : rej(new Error('Clerk global missing'));
+        s.onerror = () => rej(new Error('Gagal memuat ' + url));
+        document.head.appendChild(s);
+      });
+      return window.Clerk;
+    } catch (e) { lastErr = e; }
+  }
+  throw lastErr || new Error('Clerk gagal dimuat');
+}
 async function bootCloud() {
   if (!window.RupipoyCloud || location.protocol === 'file:' || window.PREVIEW) return;
   try {
     const cfg = await fetch('/api/config').then(r => r.ok ? r.json() : null).catch(() => null);
-    if (!cfg?.clerkPublishableKey) return;
-    if (!window.Clerk) {
-      await new Promise((res, rej) => {
-        const s = document.createElement('script');
-        s.src = 'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js';
-        s.setAttribute('data-clerk-publishable-key', cfg.clerkPublishableKey);
-        s.onload = res; s.onerror = rej;
-        document.head.appendChild(s);
-      });
+    const pk = (cfg?.clerkPublishableKey || '').trim();
+    if (!pk) return;
+
+    // Tampilkan layar login langsung agar user tidak langsung masuk tanpa login
+    showAuthGate(() => {
+      if (window.Clerk?.openSignIn) window.Clerk.openSignIn();
+      else toast('Sedang memuat layanan login, coba lagi sebentar...');
+    });
+
+    const clerk = await loadClerkScript(pk);
+    await clerk.load();
+    if (!clerk.user) {
+      showAuthGate(() => clerk.openSignIn());
+      return;
     }
-    const result = await window.RupipoyCloud.init();
-    if (result.mode === 'signed-out') {
-      showAuthGate(result.signIn);
-    } else if (result.mode === 'cloud' && result.state) {
-      cloudMode = 'cloud';
-      cloudUser = result.user;
-      state = { ...state, ...result.state };
-      if ((!state.profileName || state.profileName === 'Pengguna') && cloudUser?.firstName) {
-        state.profileName = cloudUser.firstName;
-        cloudCall(() => window.RupipoyCloud.saveProfile({ profileName: cloudUser.firstName }));
-      }
-      persist();
-      render(true);
+
+    // User sudah login — sembunyikan Auth Gate & sinkronkan data Neon PostgreSQL
+    $('#authGate').hidden = true;
+    cloudMode = 'cloud';
+    cloudUser = clerk.user;
+    window.RupipoyCloud.setTokenGetter(() => clerk.session.getToken());
+    const remoteState = await window.RupipoyCloud.loadState();
+    state = { ...state, ...remoteState };
+    if ((!state.profileName || state.profileName === 'Pengguna') && cloudUser?.firstName) {
+      state.profileName = cloudUser.firstName;
+      cloudCall(() => window.RupipoyCloud.saveProfile({ profileName: cloudUser.firstName }));
     }
+    persist();
+    render(true);
   } catch (e) {
-    console.warn('Cloud boot fallback ke lokal:', e?.message || e);
+    console.warn('Cloud boot error:', e?.message || e);
+    const gate = $('#authGate');
+    if (gate && !gate.hidden) {
+      const btn = $('#clerkSignInBtn');
+      if (btn) btn.textContent = 'Coba masuk lagi';
+      const note = gate.querySelector('.auth-err');
+      if (!note) gate.querySelector('.auth-card')?.insertAdjacentHTML('beforeend', `<p class="xs auth-err" style="color:#FFB4AE">${esc(e?.message || 'Gagal memuat login Clerk.')}</p>`);
+    }
   }
 }
 bootCloud();

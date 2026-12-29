@@ -40,6 +40,7 @@ window.RupipoyCloud = (() => {
 
   return {
     init,
+    setTokenGetter: fn => { tokenGetter = fn; },
     loadState: () => api('/api/state'),
     saveProfile: body => api('/api/profile', { method: 'PUT', body }),
     addTransaction: body => api('/api/transactions', { method: 'POST', body }),
