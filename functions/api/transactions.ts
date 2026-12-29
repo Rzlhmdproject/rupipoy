@@ -1,6 +1,27 @@
 import { neon } from '@neondatabase/serverless';
 import type { Env } from '../_middleware';
 
+async function sha1Hex(input: string): Promise<string> {
+  const data = new TextEncoder().encode(input);
+  const hash = await crypto.subtle.digest('SHA-1', data);
+  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+async function deleteCloudinaryImage(env: Env, publicId: string) {
+  if (!env.CLOUDINARY_CLOUD_NAME || !env.CLOUDINARY_API_KEY || !env.CLOUDINARY_API_SECRET) return;
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const sig = await sha1Hex(`public_id=${publicId}&timestamp=${timestamp}${env.CLOUDINARY_API_SECRET}`);
+  const form = new FormData();
+  form.append('public_id', publicId);
+  form.append('api_key', env.CLOUDINARY_API_KEY);
+  form.append('timestamp', timestamp);
+  form.append('signature', sig);
+  await fetch(`https://api.cloudinary.com/v1_1/${env.CLOUDINARY_CLOUD_NAME}/image/destroy`, {
+    method: 'POST',
+    body: form
+  }).catch(() => {});
+}
+
 export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async ({ env, data, request }) => {
   const sql = neon(env.DATABASE_URL);
   const userId = data.userId;
@@ -24,7 +45,6 @@ export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async 
     RETURNING id::int8 AS id
   `;
 
-  // Update saldo dompet secara atomik
   if (b.type === 'topup') {
     await sql`UPDATE wallets SET balance = balance + ${amount} WHERE user_id = ${userId} AND id = ${b.walletId}`;
     if (b.fromId && b.fromId !== b.walletId) {
@@ -36,12 +56,10 @@ export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async 
     await sql`UPDATE wallets SET balance = balance - ${amount} WHERE user_id = ${userId} AND id = ${b.walletId}`;
   }
 
-  // Jika setor tabungan, naikkan progres target
   if (b.type === 'saving' && b.goalId) {
     await sql`UPDATE savings_goals SET saved = saved + ${amount} WHERE user_id = ${userId} AND id = ${b.goalId}`;
   }
 
-  // Update streak harian
   await sql`
     UPDATE profiles SET
       streak_days = CASE
@@ -92,9 +110,8 @@ export const onRequestDelete: PagesFunction<Env, any, { userId: string }> = asyn
     await sql`UPDATE savings_goals SET saved = GREATEST(0, saved - ${amt}) WHERE user_id = ${userId} AND id = ${t.goal_id}`;
   }
 
-  // Bersihkan foto struk di R2 jika ada
-  if (t.receipt_key && env.RECEIPTS_BUCKET) {
-    await env.RECEIPTS_BUCKET.delete(t.receipt_key).catch(() => {});
+  if (t.receipt_key) {
+    await deleteCloudinaryImage(env, t.receipt_key);
   }
 
   return Response.json({ ok: true });

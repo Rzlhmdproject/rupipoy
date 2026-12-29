@@ -1,8 +1,17 @@
 import type { Env } from '../_middleware';
 
+async function sha1Hex(input: string): Promise<string> {
+  const data = new TextEncoder().encode(input);
+  const hash = await crypto.subtle.digest('SHA-1', data);
+  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
 export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async ({ env, data, request }) => {
-  if (!env.RECEIPTS_BUCKET) {
-    return Response.json({ error: 'R2 RECEIPTS_BUCKET belum di-bind di Cloudflare Pages.' }, { status: 500 });
+  const cloud = env.CLOUDINARY_CLOUD_NAME;
+  const apiKey = env.CLOUDINARY_API_KEY;
+  const apiSecret = env.CLOUDINARY_API_SECRET;
+  if (!cloud || !apiKey || !apiSecret) {
+    return Response.json({ error: 'Cloudinary env vars belum diisi di Cloudflare Pages.' }, { status: 500 });
   }
 
   const form = await request.formData();
@@ -17,13 +26,32 @@ export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async 
     return Response.json({ error: 'Ukuran gambar maksimal 5 MB.' }, { status: 400 });
   }
 
-  const ext = file.type === 'image/png' ? 'png' : (file.type === 'image/webp' ? 'webp' : 'jpg');
-  const key = `${data.userId}/${crypto.randomUUID()}.${ext}`;
+  const timestamp = String(Math.floor(Date.now() / 1000));
+  const folder = `rupipoy/${data.userId}`;
+  const publicId = crypto.randomUUID();
+  const sigStr = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+  const signature = await sha1Hex(sigStr);
 
-  await env.RECEIPTS_BUCKET.put(key, await file.arrayBuffer(), {
-    httpMetadata: { contentType: file.type },
-    customMetadata: { userId: data.userId }
+  const up = new FormData();
+  up.append('file', file);
+  up.append('api_key', apiKey);
+  up.append('timestamp', timestamp);
+  up.append('folder', folder);
+  up.append('public_id', publicId);
+  up.append('signature', signature);
+
+  const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, {
+    method: 'POST',
+    body: up
   });
+  const json = await res.json<any>();
+  if (!res.ok || !json?.public_id) {
+    return Response.json({ error: json?.error?.message || 'Upload ke Cloudinary gagal.' }, { status: 502 });
+  }
 
-  return Response.json({ ok: true, key, url: `/api/receipt?key=${encodeURIComponent(key)}` }, { status: 201 });
+  return Response.json({
+    ok: true,
+    key: json.public_id,
+    url: json.secure_url
+  }, { status: 201 });
 };

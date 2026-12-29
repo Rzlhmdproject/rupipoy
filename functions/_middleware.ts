@@ -4,7 +4,9 @@ export interface Env {
   DATABASE_URL: string;
   CLERK_SECRET_KEY: string;
   CLERK_PUBLISHABLE_KEY: string;
-  RECEIPTS_BUCKET: R2Bucket;
+  CLOUDINARY_CLOUD_NAME?: string;
+  CLOUDINARY_API_KEY?: string;
+  CLOUDINARY_API_SECRET?: string;
 }
 
 const CORS = {
@@ -21,7 +23,6 @@ export const onRequest: PagesFunction<Env, any, { userId: string }> = async (ctx
     return new Response(null, { status: 204, headers: CORS });
   }
 
-  // Endpoint publik opsional (health check & public Clerk key untuk frontend)
   if (url.pathname === '/api/config') {
     return Response.json(
       { clerkPublishableKey: ctx.env.CLERK_PUBLISHABLE_KEY || '' },

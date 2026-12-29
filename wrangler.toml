@@ -2,8 +2,3 @@ name = "rupipoy"
 compatibility_date = "2026-12-01"
 compatibility_flags = ["nodejs_compat"]
 pages_build_output_dir = "public"
-
-# Binding Cloudflare R2 untuk foto struk
-[[r2_buckets]]
-binding = "RECEIPTS_BUCKET"
-bucket_name = "rupipoy-receipts"
