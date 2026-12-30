@@ -3408,8 +3408,8 @@ async function loadClerkScript(pk) {
   if (window.Clerk) return window.Clerk;
   const domain = decodeClerkDomain(pk);
   const urls = [
-    domain ? `https://${domain}/npm/@clerk/clerk-js@5/dist/clerk.browser.js` : '',
-    'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@5/dist/clerk.browser.js'
+    'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.50.6/dist/clerk.browser.js',
+    domain ? `https://${domain}/npm/@clerk/clerk-js@6.50.6/dist/clerk.browser.js` : ''
   ].filter(Boolean);
   let lastErr = null;
   for (const url of urls) {
