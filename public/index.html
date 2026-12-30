@@ -3408,8 +3408,8 @@ async function loadClerkScript(pk) {
   if (window.Clerk) return window.Clerk;
   const domain = decodeClerkDomain(pk);
   const urls = [
-    'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.50.6/dist/clerk.browser.js',
-    domain ? `https://${domain}/npm/@clerk/clerk-js@6.50.6/dist/clerk.browser.js` : ''
+    domain ? `https://${domain}/npm/@clerk/clerk-js@6.50.6/dist/clerk.browser.js` : '',
+    'https://cdn.jsdelivr.net/npm/@clerk/clerk-js@6.50.6/dist/clerk.browser.js'
   ].filter(Boolean);
   let lastErr = null;
   for (const url of urls) {
@@ -3441,8 +3441,14 @@ async function bootCloud() {
 
     if (!clerk.user) {
       showAuthGate(mode => {
-        const opts = { appearance: { variables: { colorPrimary: '#27324F', borderRadius: '14px' } } };
-        mode === 'signup' ? clerk.openSignUp(opts) : clerk.openSignIn(opts);
+        const redirect = { redirectUrl: location.href, fallbackRedirectUrl: location.href };
+        if (mode === 'signup') {
+          try { clerk.openSignUp({ fallbackRedirectUrl: location.href }); }
+          catch (err) { clerk.redirectToSignUp(redirect); }
+        } else {
+          try { clerk.openSignIn({ fallbackRedirectUrl: location.href }); }
+          catch (err) { clerk.redirectToSignIn(redirect); }
+        }
       });
       clerk.addListener?.(({ user }) => {
         if (user && cloudMode !== 'cloud') location.reload();
