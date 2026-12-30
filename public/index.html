@@ -225,7 +225,7 @@ button.item:hover { background: #FCF8F5; }
 .fox { display: block; flex: none; }
 .fox-body { display: block; position: relative; transform-origin: 50% 100%; animation: breathe 3.6s ease-in-out infinite; }
 .fox img { width: 100%; }
-.fox .paw { position: absolute; inset: 0; transform-origin: 90.3% 50.3%; animation: wavepaw 4.5s ease-in-out infinite; }
+.fox .paw { position: absolute; inset: 0; width: 100%; height: 100%; transform-origin: 86.5% 51.5%; animation: wavepaw 4.5s ease-in-out infinite; }
 .fox.think { rotate: -5deg; }
 .fox.think .paw { animation: none; }
 .fox.listen .fox-body { animation: sway 1.8s ease-in-out infinite; }
@@ -267,10 +267,10 @@ button.item:hover { background: #FCF8F5; }
 @keyframes grow { from { width: 0; } }
 @keyframes hop { 40% { transform: translateY(-14px) scale(1.04); } 70% { transform: translateY(2px) scale(.98); } }
 @keyframes breathe { 50% { transform: scale(1.015, .985); } }
-@keyframes wavepaw { 0%, 55%, 100% { transform: rotate(0); } 63%, 81% { transform: rotate(14deg); } 72%, 90% { transform: rotate(-10deg); } }
-@keyframes wavefast { from { transform: rotate(-12deg); } to { transform: rotate(14deg); } }
+@keyframes wavepaw { 0%, 55%, 100% { transform: rotate(0); } 63%, 81% { transform: rotate(7deg); } 72%, 90% { transform: rotate(-5deg); } }
+@keyframes wavefast { from { transform: rotate(-5deg); } to { transform: rotate(7deg); } }
 @keyframes sway { 0%, 100% { transform: rotate(-3deg); } 50% { transform: rotate(3deg); } }
-@keyframes jump { 0%, 100% { transform: translateY(0) scale(1.04, .96); } 45% { transform: translateY(-22px) scale(.98, 1.03); } }
+@keyframes jump { 0%, 100% { transform: translateY(0) scale(1.02, .98); } 50% { transform: translateY(-6px) scale(.99, 1.01); } }
 @keyframes coin { to { transform: translateY(110vh) rotateY(900deg); } }
 @keyframes spin { to { transform: rotate(360deg); } }
 @keyframes wave { 0%,100% { transform: scaleY(.25); } 50% { transform: scaleY(1); } }
@@ -1826,50 +1826,43 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
   touch-action: manipulation;
 }
 
-/* ---------- 3D Pop-Out Fox Avatar & 7-Day Luxury Streak Card ---------- */
-.avatar {
-  position: relative;
-  overflow: visible !important;
-  background: linear-gradient(145deg, #FFFBF4 0%, #FCE0C0 100%);
-  border: 2.5px solid var(--fox-500);
-  box-shadow:
-    inset 0 2px 0 rgba(255,255,255,.9),
-    0 6px 14px -6px rgba(166,72,11,.42);
-  display: grid;
-  place-items: end center;
-  clip-path: inset(-55% -42% 0% -42% round 0 0 999px 999px);
+/* ---------- Clean Circular Avatar (Rapi, Zero Pop-Out Bug) ---------- */
+.clean-avatar {
+  width: 42px;
+  height: 42px;
+  border-radius: 50%;
+  overflow: hidden;
+  flex: none;
+  display: block;
+  background: #F4E8DA;
+  border: 2px solid #D5B89A;
+  box-shadow: 0 4px 10px -4px rgba(95,70,45,.25);
 }
-.avatar img {
-  width: 124% !important;
-  height: 124% !important;
-  max-width: none !important;
-  object-fit: contain;
-  transform: translateY(-6%);
-  filter: drop-shadow(0 4px 6px rgba(23,30,52,.22));
-  transition: transform 220ms var(--ease-spring);
+.clean-avatar.lg {
+  width: 64px;
+  height: 64px;
+  border-width: 2.5px;
 }
-.avatar:hover img {
-  transform: translateY(-10%) scale(1.06);
+.clean-avatar img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
-.brand img {
-  overflow: visible;
-  transform: scale(1.08);
-  filter: drop-shadow(0 3px 5px rgba(166,72,11,.25));
-}
-
-/* 7-Day Luxury Streak Card */
+/* 7-Day Streak Card (Soft Warm, Zero Clipping, Zero Padding Bug) */
 .streak {
   position: relative;
   overflow: visible;
   background:
-    radial-gradient(260px 180px at 96% 12%, rgba(242,185,59,.30), transparent 68%),
-    radial-gradient(200px 140px at 4% 96%, rgba(239,125,34,.18), transparent 65%),
-    linear-gradient(145deg, #FFFDF9 0%, #FCEAD3 100%);
-  border: 1.5px solid rgba(242,185,59,.52);
+    radial-gradient(260px 180px at 96% 12%, rgba(242,185,59,.22), transparent 68%),
+    radial-gradient(200px 140px at 4% 96%, rgba(239,125,34,.12), transparent 65%),
+    linear-gradient(145deg, #FFFDF9 0%, #F8EBD9 100%);
+  border: 1px solid #EAD5BC;
   box-shadow:
     inset 0 1.5px 0 rgba(255,255,255,.95),
-    0 14px 28px -16px rgba(166,72,11,.36);
+    0 12px 24px -16px rgba(95,70,45,.28);
 }
+.streak .fox { overflow: visible; padding: 0; }
 .streak-meta {
   display: inline-flex;
   align-items: center;
@@ -1877,11 +1870,11 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
   padding: 3px 9px;
   border-radius: 99px;
   background: rgba(255,255,255,.72);
-  border: 1px solid rgba(242,185,59,.45);
+  border: 1px solid #E8CFAF;
   font-size: 10px;
   font-weight: 800;
   letter-spacing: .04em;
-  color: var(--fox);
+  color: #8A5A2B;
   text-transform: uppercase;
   margin-left: 6px;
 }
@@ -1891,7 +1884,7 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
   gap: 4px;
   margin-top: 14px;
   padding-top: 12px;
-  border-top: 1px dashed rgba(217,180,142,.55);
+  border-top: 1px dashed rgba(205,172,136,.6);
 }
 .streak .week-7 .coin {
   gap: 5px;
@@ -1904,41 +1897,31 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
   height: 30px;
   border-radius: 50%;
   border: 1.5px dashed rgba(196,149,102,.65);
-  background: rgba(255,255,255,.55);
+  background: rgba(255,255,255,.65);
   display: grid;
   place-items: center;
   font-style: normal;
-  transition: transform 200ms var(--ease-spring);
 }
 .streak .week-7 .coin.done i {
-  background: linear-gradient(145deg, #FFE282 0%, var(--gold) 58%, #D9961A 100%);
+  background: linear-gradient(145deg, #FCE08B 0%, var(--gold) 65%, #D9961A 100%);
   border: 1.5px solid #FFF4C8;
   color: #5E3A00;
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), 0 6px 12px -4px rgba(185,130,27,.55);
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), 0 5px 10px -4px rgba(185,130,27,.45);
 }
-.streak .week-7 .coin.is-today {
-  color: var(--fox);
-  font-weight: 800;
-}
+.streak .week-7 .coin.is-today { color: var(--fox); font-weight: 800; }
 .streak .week-7 .coin.is-today:not(.done) i {
-  border: 2px solid var(--fox-500);
+  border: 2px solid #E08A45;
   background: #FFF6EB;
-  box-shadow: 0 0 0 3px rgba(239,125,34,.18);
-}
-.streak .week-7 .coin.is-today.done i {
-  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), 0 0 0 3px rgba(239,125,34,.28), 0 6px 14px -4px rgba(185,130,27,.6);
-  transform: scale(1.06);
+  box-shadow: 0 0 0 3px rgba(239,125,34,.14);
 }
 .streak .week-7 .coin svg { width: 14px; height: 14px; stroke-width: 2.8; }
-
-.streak .fox { overflow: visible; padding-right: 4px; }
 </style>
 </head>
 <body>
   <div class="app">
     <main class="main">
       <header class="topbar row">
-        <span class="avatar"><img data-mascot alt=""></span>
+        <span id="topAvatar"></span>
         <div class="grow"><p class="display truncate" style="font-size:19px" id="greeting">Halo, Pengguna</p><p class="xs muted truncate" id="today"></p></div>
         <button class="icon-btn tap" data-action="history" aria-label="Riwayat transaksi"><i data-lucide="history"></i></button>
       </header>
@@ -2246,6 +2229,7 @@ function deleteTxById(id) {
 
 /* ================= 5. KOMPONEN ================= */
 const icon = n => `<i data-lucide="${n}"></i>`;
+const popAvatar = (lg = false) => `<span class="clean-avatar ${lg ? 'lg' : ''}"><img src="${ASSETS.head}" alt="Avatar Rupipoy"></span>`;
 const fox = (w, mode = '', attrs = '') => `<span class="fox ${mode}" style="width:${w}px" ${attrs}><span class="fox-body"><img src="${ASSETS.fox}" alt="Maskot rubah Rupipoy"><img class="paw" src="${ASSETS.paw}" alt=""></span></span>`;
 const refreshIcons = () => { document.querySelectorAll('[data-bicon]').forEach(el => { if (!el.firstChild) el.innerHTML = brandIcon(el.dataset.bicon); }); window.lucide?.createIcons(); };
 const bar = (p, color) => `<div class="bar"><i style="width:${p}%;${color ? `--c:${color}` : ''}"></i></div>`;
@@ -2374,7 +2358,7 @@ const views = {
     const name = displayName();
     const row = (action, ic, tone, label, end = icon('chevron-right')) => `<button class="item tap" data-action="${action}"><span class="tile t-${tone}">${icon(ic)}</span><span class="grow" style="font-weight:700">${label}</span>${end}</button>`;
     return `<div class="stack narrow">
-      <section class="card row"><span class="avatar" style="width:64px;height:64px"><img src="${ASSETS.head}" alt=""></span><div class="grow"><p class="display truncate" style="font-size:22px">${esc(name)}</p><p class="sm muted num">${state.transactions.length} transaksi, streak ${state.streakDays} hari</p></div><button class="btn btn-sm btn-soft tap" data-action="edit-profile">${icon('pencil')} Ubah</button></section>
+      <section class="card row">${popAvatar(true)}<div class="grow"><p class="display truncate" style="font-size:22px">${esc(name)}</p><p class="sm muted num">${state.transactions.length} transaksi, streak ${state.streakDays} hari</p></div><button class="btn btn-sm btn-soft tap" data-action="edit-profile">${icon('pencil')} Ubah</button></section>
       <section class="card list">
         ${row('edit-profile', 'user-pen', 'fox', 'Ubah nama profil', `<span class="xs muted truncate" style="max-width:120px">${esc(name)}</span>`)}
         ${row('toggle-balance', 'eye-off', 'navy', 'Sembunyikan saldo', `<span class="tag ${state.hideBalance ? 'tag-ok' : ''}">${state.hideBalance ? 'Aktif' : 'Nonaktif'}</span>`)}
@@ -2388,6 +2372,7 @@ const views = {
 const emptyState = text => `<div class="empty">${fox(88)}<p class="sm muted">${text}</p></div>`;
 
 function updateGreeting() {
+  const av = $('#topAvatar'); if (av && !av.firstChild) av.innerHTML = popAvatar(false);
   const g = $('#greeting');
   if (g) g.textContent = `Halo, ${displayName()}`;
 }
@@ -2535,7 +2520,7 @@ function celebrate(title, amount, sign, sub) {
 /* --- Profil & Reset --- */
 function openEditProfile() {
   openPanel('Ubah nama profil', `<form id="profileForm" class="stack" novalidate>
-    <div style="text-align:center"><span class="avatar" style="width:72px;height:72px;margin:0 auto 8px"><img src="${ASSETS.head}" alt=""></span><p class="xs muted">Nama ini ditampilkan di sapaan dashboard.</p></div>
+    <div style="text-align:center"><div style="display:flex;justify-content:center;margin-bottom:8px">${popAvatar(true)}</div><p class="xs muted">Nama ini ditampilkan di sapaan dashboard.</p></div>
     <label><span class="label">Nama panggilan</span><input class="field" name="profileName" id="profileNameInput" maxlength="32" value="${esc(state.profileName === 'Pengguna' ? '' : state.profileName)}" placeholder="Contoh: Rizal" autocomplete="given-name"></label>
     <p class="sm neg" id="formError" role="alert"></p></form>`,
     { foot: `<button class="btn btn-primary btn-wide tap" form="profileForm">Simpan nama</button>` });
