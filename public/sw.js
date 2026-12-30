@@ -1,4 +1,4 @@
-const CACHE = 'rupipoy-v2';
+const CACHE = 'rupipoy-v12';
 self.addEventListener('install', e => {
   self.skipWaiting();
 });

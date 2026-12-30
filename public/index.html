@@ -1915,6 +1915,50 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
   box-shadow: 0 0 0 3px rgba(239,125,34,.14);
 }
 .streak .week-7 .coin svg { width: 14px; height: 14px; stroke-width: 2.8; }
+
+/* ---------- Admin Approval & Lynk.id Order Note ---------- */
+.ap-card {
+  width: 100%;
+  max-width: 400px;
+  margin: auto;
+  background: #FFFFFF;
+  color: var(--ink);
+  border-radius: 28px;
+  padding: 28px 22px 22px;
+  box-shadow: 0 28px 56px -18px rgba(0,0,0,.55);
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  text-align: center;
+}
+.ap-note-box {
+  background: #FAF7F4;
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  text-align: left;
+}
+.adm-item {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 16px;
+  padding: 12px 14px;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.adm-note {
+  font-size: 11.5px;
+  font-weight: 600;
+  color: var(--navy-700);
+  background: var(--navy-50);
+  padding: 5px 10px;
+  border-radius: 10px;
+}
+.tag-bad { background: var(--danger-bg); color: var(--danger); }
 </style>
 </head>
 <body>
@@ -2365,6 +2409,7 @@ const views = {
         ${row('export', 'file-spreadsheet', 'blue', 'Ekspor laporan CSV')}
         
       </section>
+      ${cloudMode === 'cloud' && state.role === 'admin' ? `<section class="card list">${row('open-admin', 'shield-check', 'gold', 'Kelola Pendaftar', state.pendingCount > 0 ? `<span class="tag tag-warn num">${state.pendingCount} pending</span>` : `<span class="tag tag-ok">Admin</span>`)}</section>` : ''}
       ${cloudMode === 'cloud' ? `<section class="card list">${row('cloud-signout', 'log-out', 'rose', 'Keluar akun', `<span class="tag tag-ok">Cloud</span>`)}</section>` : ''}
       <p class="xs muted" style="text-align:center">${cloudMode === 'cloud' ? 'Tersinkron ke Neon PostgreSQL &amp; Cloudflare R2.' : 'Mode lokal — data tersimpan di perangkat ini.'}</p></div>`;
   }
@@ -3443,7 +3488,7 @@ const actions = {
   nav: id => { state.nav = id; persist(); render(true); scrollTo({ top: 0 }); },
   service: id => serviceMap[id](), quick: openQuick, voice: openVoice, history: () => openInsight('riwayat'), export: openExport,
   close: closePanel, 'open-streak': openStreak, itab: openInsight,
-  'edit-profile': openEditProfile, 'tx-detail': openTxDetail,
+  'edit-profile': openEditProfile, 'tx-detail': openTxDetail, 'open-admin': openAdminPanel,
   'cloud-signout': async () => {
     toast('Keluar dari akun...');
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
@@ -3537,6 +3582,80 @@ $('#today').textContent = fmtDate(TODAY, { weekday: 'long', day: 'numeric', mont
 render(true);
 
 /* ================= 9. CLOUD BOOT (Clerk + Neon + R2) ================= */
+function showApprovalGate(info) {
+  const gate = $('#authGate'); if (!gate) return;
+  const rejected = info.accessStatus === 'rejected';
+  gate.innerHTML = `<div class="brimo-shell" style="justify-content:center">
+    <div class="ap-card">
+      <div class="brimo-crest" style="width:76px;height:76px;margin:0 auto 2px;border-radius:24px"><img src="${ASSETS.head}" alt="Rupipoy"></div>
+      <span class="tag ${rejected ? 'tag-bad' : 'tag-warn'}" style="margin:0 auto">${rejected ? 'Akses Ditolak' : 'Menunggu Persetujuan'}</span>
+      <h1 style="font:700 20px/1.2 var(--font-display)">${rejected ? 'Akun belum bisa diakses' : 'Pendaftaran sedang dicek'}</h1>
+      <p class="sm muted">${rejected ? 'Hubungi admin jika ini kekeliruan.' : 'Admin sedang memverifikasi akunmu sebelum akses dibuka.'}</p>
+      <p class="xs muted" style="font-weight:700">${esc(info.email || '')}</p>
+      ${!rejected ? `<form id="orderNoteForm" class="ap-note-box">
+        <span class="xs muted" style="font-weight:700">Email / No. Order Lynk.id (opsional)</span>
+        <input class="rev-field" id="orderNoteInput" maxlength="160" value="${esc(info.orderNote || '')}" placeholder="Contoh: order@email.com / #LYNK-123">
+        <button type="submit" class="btn btn-sm btn-primary tap">Kirim info order</button>
+      </form>` : ''}
+      <div class="flow" style="margin-top:4px">
+        <button type="button" class="btn btn-soft tap" id="recheckStatusBtn">Cek status</button>
+        <button type="button" class="btn btn-outline-danger tap" id="gateSignOutBtn">Keluar</button>
+      </div>
+    </div>
+  </div>`;
+  gate.hidden = false;
+  if ($('#orderNoteForm')) {
+    $('#orderNoteForm').onsubmit = async e => {
+      e.preventDefault();
+      const val = $('#orderNoteInput').value.trim();
+      await window.RupipoyCloud.saveOrderNote(val);
+      toast('Info order dikirim ke admin');
+    };
+  }
+  $('#recheckStatusBtn').onclick = () => location.reload();
+  $('#gateSignOutBtn').onclick = () => actions['cloud-signout']();
+}
+
+let admFilter = 'all', admUsers = [];
+async function openAdminPanel() {
+  openPanel('Kelola Pendaftar', `<div class="stack"><p class="sm muted" style="text-align:center">Memuat daftar pendaftar...</p></div>`, { tall: true });
+  try {
+    const res = await window.RupipoyCloud.adminListUsers();
+    admUsers = res.users || [];
+    state.pendingCount = admUsers.filter(u => u.status === 'pending').length;
+    drawAdminPanel();
+  } catch (e) {
+    openPanel('Kelola Pendaftar', `<p class="sm neg" style="text-align:center">${esc(e?.message || 'Gagal memuat daftar.')}</p>`);
+  }
+}
+function drawAdminPanel() {
+  const list = admUsers.filter(u => admFilter === 'all' || u.status === admFilter);
+  const labelOf = s => s === 'approved' ? ['Disetujui', 'tag-ok'] : (s === 'rejected' ? ['Ditolak', 'tag-bad'] : ['Pending', 'tag-warn']);
+  openPanel('Kelola Pendaftar', `<div class="stack">
+    <div class="hscroll">
+      ${[['all', 'Semua'], ['pending', 'Pending'], ['approved', 'Disetujui'], ['rejected', 'Ditolak']].map(([k, l]) => `<button type="button" class="chip tap" data-action="adm-filter" data-id="${k}" aria-pressed="${admFilter === k}">${l}</button>`).join('')}
+    </div>
+    <div class="stack-sm">
+      ${list.map(u => {
+        const [tl, tc] = labelOf(u.status);
+        const isSelf = u.role === 'admin';
+        return `<div class="adm-item">
+          <div class="row between" style="gap:8px">
+            <div class="grow" style="min-width:0"><p class="sm truncate" style="font-weight:700">${esc(u.display_name || 'Pengguna')}</p><p class="xs muted truncate">${esc(u.email || '-')}</p></div>
+            <span class="tag ${tc}">${isSelf ? 'Admin' : tl}</span>
+          </div>
+          ${u.order_note ? `<div class="adm-note">Order Lynk.id: ${esc(u.order_note)}</div>` : ''}
+          <p class="xs muted">Daftar: ${esc(u.created_at || '-')}</p>
+          ${!isSelf ? `<div class="flow">
+            <button type="button" class="btn btn-sm btn-primary tap" data-action="adm-set" data-id="${esc(u.user_id)}:approved" ${u.status === 'approved' ? 'disabled' : ''}>Setujui</button>
+            <button type="button" class="btn btn-sm btn-outline-danger tap" data-action="adm-set" data-id="${esc(u.user_id)}:rejected" ${u.status === 'rejected' ? 'disabled' : ''}>Tolak</button>
+          </div>` : ''}
+        </div>`;
+      }).join('') || emptyState('Belum ada pendaftar di filter ini.')}
+    </div>
+  </div>`, { tall: true, keepOpen: true });
+}
+
 function showAuthGate(onSignIn) {
   const gate = $('#authGate'); if (!gate) return;
   gate.innerHTML = `
@@ -3632,11 +3751,15 @@ async function bootCloud() {
       return;
     }
 
-    const gate = $('#authGate'); if (gate) gate.hidden = true;
     cloudMode = 'cloud';
     cloudUser = clerk.user;
     window.RupipoyCloud.setTokenGetter(() => clerk.session.getToken());
     const remoteState = await window.RupipoyCloud.loadState();
+    if (remoteState.accessStatus && remoteState.accessStatus !== 'approved') {
+      showApprovalGate(remoteState);
+      return;
+    }
+    const gate = $('#authGate'); if (gate) gate.hidden = true;
     state = { ...state, ...remoteState };
     if ((!state.profileName || state.profileName === 'Pengguna') && cloudUser?.firstName) {
       state.profileName = cloudUser.firstName;

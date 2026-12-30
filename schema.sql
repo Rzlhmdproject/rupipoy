@@ -1,17 +1,20 @@
--- Rupipoy Schema — Neon PostgreSQL
--- Jalankan SQL ini di Neon SQL Editor sekali saja.
+-- Rupipoy Schema — Neon PostgreSQL (with Admin Approval & Lynk.id Order Verification)
 
 CREATE TABLE IF NOT EXISTS profiles (
-  user_id           TEXT PRIMARY KEY,              -- Clerk user ID (user_xxx)
-  display_name      TEXT NOT NULL DEFAULT 'Pengguna',
-  hide_balance      BOOLEAN NOT NULL DEFAULT FALSE,
-  streak_days       INTEGER NOT NULL DEFAULT 0,
-  streak_best       INTEGER NOT NULL DEFAULT 0,
-  total_active_days INTEGER NOT NULL DEFAULT 0,
-  last_log_date     DATE,
+  user_id             TEXT PRIMARY KEY,
+  email               TEXT,
+  display_name        TEXT NOT NULL DEFAULT 'Pengguna',
+  role                TEXT NOT NULL DEFAULT 'user' CHECK (role IN ('user', 'admin')),
+  status              TEXT NOT NULL DEFAULT 'pending' CHECK (status IN ('pending', 'approved', 'rejected')),
+  order_note          TEXT,
+  hide_balance        BOOLEAN NOT NULL DEFAULT FALSE,
+  streak_days         INTEGER NOT NULL DEFAULT 0,
+  streak_best         INTEGER NOT NULL DEFAULT 0,
+  total_active_days   INTEGER NOT NULL DEFAULT 0,
+  last_log_date       DATE,
   show_weekly_checkin BOOLEAN NOT NULL DEFAULT TRUE,
-  created_at        TIMESTAMPTZ NOT NULL DEFAULT NOW(),
-  updated_at        TIMESTAMPTZ NOT NULL DEFAULT NOW()
+  created_at          TIMESTAMPTZ NOT NULL DEFAULT NOW(),
+  updated_at          TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE TABLE IF NOT EXISTS wallets (
@@ -54,9 +57,10 @@ CREATE TABLE IF NOT EXISTS transactions (
   tx_time        TEXT NOT NULL DEFAULT '00:00',
   source         TEXT NOT NULL DEFAULT 'Manual',
   voucher_saved  BIGINT NOT NULL DEFAULT 0,
-  receipt_key    TEXT,                             -- Object key di Cloudflare R2
+  receipt_key    TEXT,
   created_at     TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );
 
 CREATE INDEX IF NOT EXISTS idx_tx_user_date ON transactions (user_id, tx_date DESC, id DESC);
 CREATE INDEX IF NOT EXISTS idx_tx_user_type ON transactions (user_id, type);
+CREATE INDEX IF NOT EXISTS idx_profiles_status ON profiles (status, created_at DESC);
