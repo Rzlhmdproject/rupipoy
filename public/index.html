@@ -2,7 +2,7 @@
 <html lang="id">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
   <title>Rupipoy — Catat Keuangan Cerdas</title>
   <meta name="claude:search" content="Rupipoy — aplikasi pencatat keuangan cerdas dengan AI Scan Struk OCR, Catat Suara, budget, target tabungan, dan sinkronisasi cloud.">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -1819,6 +1819,12 @@ body {
     backdrop-filter: blur(18px);
   }
 }
+
+/* ---------- Native App Feel (No Double-Tap Zoom) ---------- */
+html, body { touch-action: manipulation; overscroll-behavior-y: none; }
+button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wallet-card, .tr-chip {
+  touch-action: manipulation;
+}
 </style>
 </head>
 <body>
@@ -3282,6 +3288,20 @@ const actions = {
   service: id => serviceMap[id](), quick: openQuick, voice: openVoice, history: () => openInsight('riwayat'), export: openExport,
   close: closePanel, 'open-streak': openStreak, itab: openInsight,
   'edit-profile': openEditProfile, 'tx-detail': openTxDetail,
+  'cloud-signout': async () => {
+    toast('Keluar dari akun...');
+    try { localStorage.removeItem(STORE_KEY); } catch (e) {}
+    try {
+      if (window.Clerk?.signOut) {
+        await window.Clerk.signOut({ redirectUrl: location.origin + '/' });
+      }
+    } catch (e) {
+      console.warn('Sign out fallback:', e);
+    }
+    cloudMode = 'local'; cloudUser = null;
+    state = defaultState();
+    location.href = location.origin + '/';
+  },
   hop: (_, el) => { el.classList.remove('hop'); void el.offsetWidth; el.classList.add('hop'); },
   'toggle-balance': () => { state.hideBalance = !state.hideBalance; cloudCall(() => window.RupipoyCloud.saveProfile({ hideBalance: state.hideBalance })); persist(); render(); },
   'checkin-once': () => { state.showWeeklyCheckin = false; cloudCall(() => window.RupipoyCloud.saveProfile({ showWeeklyCheckin: false })); persist(); render(); toast('Ditandai sekali saja'); },
