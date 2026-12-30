@@ -1837,7 +1837,7 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
     0 6px 14px -6px rgba(166,72,11,.42);
   display: grid;
   place-items: end center;
-  clip-path: inset(-42% -18% -3% -18% round 0 0 999px 999px);
+  clip-path: inset(-55% -42% 0% -42% round 0 0 999px 999px);
 }
 .avatar img {
   width: 124% !important;
@@ -1860,7 +1860,7 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
 /* 7-Day Luxury Streak Card */
 .streak {
   position: relative;
-  overflow: hidden;
+  overflow: visible;
   background:
     radial-gradient(260px 180px at 96% 12%, rgba(242,185,59,.30), transparent 68%),
     radial-gradient(200px 140px at 4% 96%, rgba(239,125,34,.18), transparent 65%),
@@ -1930,6 +1930,8 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
   transform: scale(1.06);
 }
 .streak .week-7 .coin svg { width: 14px; height: 14px; stroke-width: 2.8; }
+
+.streak .fox { overflow: visible; padding-right: 4px; }
 </style>
 </head>
 <body>
