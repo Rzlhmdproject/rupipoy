@@ -1825,6 +1825,111 @@ html, body { touch-action: manipulation; overscroll-behavior-y: none; }
 button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wallet-card, .tr-chip {
   touch-action: manipulation;
 }
+
+/* ---------- 3D Pop-Out Fox Avatar & 7-Day Luxury Streak Card ---------- */
+.avatar {
+  position: relative;
+  overflow: visible !important;
+  background: linear-gradient(145deg, #FFFBF4 0%, #FCE0C0 100%);
+  border: 2.5px solid var(--fox-500);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,.9),
+    0 6px 14px -6px rgba(166,72,11,.42);
+  display: grid;
+  place-items: end center;
+  clip-path: inset(-42% -18% -3% -18% round 0 0 999px 999px);
+}
+.avatar img {
+  width: 124% !important;
+  height: 124% !important;
+  max-width: none !important;
+  object-fit: contain;
+  transform: translateY(-6%);
+  filter: drop-shadow(0 4px 6px rgba(23,30,52,.22));
+  transition: transform 220ms var(--ease-spring);
+}
+.avatar:hover img {
+  transform: translateY(-10%) scale(1.06);
+}
+.brand img {
+  overflow: visible;
+  transform: scale(1.08);
+  filter: drop-shadow(0 3px 5px rgba(166,72,11,.25));
+}
+
+/* 7-Day Luxury Streak Card */
+.streak {
+  position: relative;
+  overflow: hidden;
+  background:
+    radial-gradient(260px 180px at 96% 12%, rgba(242,185,59,.30), transparent 68%),
+    radial-gradient(200px 140px at 4% 96%, rgba(239,125,34,.18), transparent 65%),
+    linear-gradient(145deg, #FFFDF9 0%, #FCEAD3 100%);
+  border: 1.5px solid rgba(242,185,59,.52);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255,255,255,.95),
+    0 14px 28px -16px rgba(166,72,11,.36);
+}
+.streak-meta {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  padding: 3px 9px;
+  border-radius: 99px;
+  background: rgba(255,255,255,.72);
+  border: 1px solid rgba(242,185,59,.45);
+  font-size: 10px;
+  font-weight: 800;
+  letter-spacing: .04em;
+  color: var(--fox);
+  text-transform: uppercase;
+  margin-left: 6px;
+}
+.streak .week.week-7 {
+  display: grid;
+  grid-template-columns: repeat(7, minmax(0, 1fr));
+  gap: 4px;
+  margin-top: 14px;
+  padding-top: 12px;
+  border-top: 1px dashed rgba(217,180,142,.55);
+}
+.streak .week-7 .coin {
+  gap: 5px;
+  font-size: 10px;
+  font-weight: 700;
+  color: #8A6A4A;
+}
+.streak .week-7 .coin i {
+  width: 30px;
+  height: 30px;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(196,149,102,.65);
+  background: rgba(255,255,255,.55);
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  transition: transform 200ms var(--ease-spring);
+}
+.streak .week-7 .coin.done i {
+  background: linear-gradient(145deg, #FFE282 0%, var(--gold) 58%, #D9961A 100%);
+  border: 1.5px solid #FFF4C8;
+  color: #5E3A00;
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.75), 0 6px 12px -4px rgba(185,130,27,.55);
+}
+.streak .week-7 .coin.is-today {
+  color: var(--fox);
+  font-weight: 800;
+}
+.streak .week-7 .coin.is-today:not(.done) i {
+  border: 2px solid var(--fox-500);
+  background: #FFF6EB;
+  box-shadow: 0 0 0 3px rgba(239,125,34,.18);
+}
+.streak .week-7 .coin.is-today.done i {
+  box-shadow: inset 0 1.5px 0 rgba(255,255,255,.8), 0 0 0 3px rgba(239,125,34,.28), 0 6px 14px -4px rgba(185,130,27,.6);
+  transform: scale(1.06);
+}
+.streak .week-7 .coin svg { width: 14px; height: 14px; stroke-width: 2.8; }
 </style>
 </head>
 <body>
@@ -2051,7 +2156,23 @@ const rpShort = n => Math.abs(n) >= 1e6 ? `Rp ${(n / 1e6).toLocaleString('id-ID'
 const hidden = n => state.hideBalance ? 'Rp ••••••' : rp(n);
 const sum = (arr, f) => arr.reduce((s, x) => s + f(x), 0);
 const pct = (a, b) => b > 0 ? Math.min(100, Math.round(a / b * 100)) : 0;
-const category = id => CATEGORIES.find(c => c.id === id) || CATEGORIES[0];
+const CUSTOM_COLORS = ['#8E3345', '#2B6C99', '#17704A', '#D99A14', '#E06A12', '#5B4B8A'];
+const category = id => {
+  const found = CATEGORIES.find(c => c.id === id);
+  if (found) return found;
+  const label = String(id || 'Lainnya').replace(/^custom:/i, '').replace(/[_-]+/g, ' ').trim() || 'Lainnya';
+  const pretty = label.replace(/\w/g, ch => ch.toUpperCase());
+  const hash = [...pretty].reduce((h, c) => h + c.charCodeAt(0), 0);
+  const tones = ['plum', 'blue', 'navy', 'gold', 'fox'];
+  return {
+    id,
+    name: pretty,
+    short: pretty.length > 12 ? pretty.slice(0, 11) + '…' : pretty,
+    tone: tones[hash % tones.length],
+    color: CUSTOM_COLORS[hash % CUSTOM_COLORS.length],
+    icon: 'note'
+  };
+};
 const wallet = id => state.wallets.find(w => w.id === id) || state.wallets[0] || { id: 'bank', name: 'Rekening Utama', balance: 0 };
 const walletOrNull = id => state.wallets.find(w => w.id === id) || null;
 const walletName = id => walletOrNull(id)?.name || 'Dompet terhapus';
@@ -2150,14 +2271,34 @@ function txRow(t, { deletable = false, clickable = true } = {}) {
 }
 
 function streakCard(clickable = true) {
-  const done = loggedToday(), last = done ? 4 : 3;           // indeks 4 = hari ini
-  const days = [-4, -3, -2, -1, 0].map(n => fmtDate(addDays(TODAY, n), { weekday: 'short' }));
+  const done = loggedToday();
+  // Hitung hari Senin sampai Minggu pada minggu berjalan
+  const nowObj = new Date(TODAY + 'T00:00');
+  const dow = nowObj.getDay(); // 0=Min, 1=Sen, ..., 6=Sab
+  const mondayOffset = dow === 0 ? -6 : 1 - dow;
+  const labels = ['Sen', 'Sel', 'Rab', 'Kam', 'Jum', 'Sab', 'Min'];
+  const weekDays = labels.map((label, i) => {
+    const iso = addDays(TODAY, mondayOffset + i);
+    const hasTx = state.transactions.some(t => t.date === iso);
+    const isToday = iso === TODAY;
+    return { label, iso, ok: hasTx, isToday };
+  });
+  const doneCount = weekDays.filter(d => d.ok).length;
   const tag = clickable ? 'button' : 'div';
   return `<${tag} class="streak o4 ${clickable ? 'tap" data-action="open-streak' : ''}">
-    <span class="row"><span class="grow"><span class="row" style="gap:8px"><span class="tile t-fox" style="width:36px;height:36px">${brandIcon('flame')}</span><span class="display" style="font-size:24px">${state.streakDays} hari</span></span>
-    <span class="sm muted" style="display:block;margin-top:6px">${done ? 'Catatan hari ini sudah aman.' : 'Catat hari ini biar streak tidak putus.'}</span></span>
-    ${fox(84, done ? '' : 'think')}</span>
-    <span class="week">${days.map((d, i) => { const ok = i <= last && i > last - state.streakDays; return `<span class="coin ${ok ? 'done' : ''}"><i>${ok ? icon('check') : ''}</i>${d}</span>`; }).join('')}</span></${tag}>`;
+    <span class="row" style="align-items:center">
+      <span class="grow" style="min-width:0;text-align:left">
+        <span class="row" style="gap:8px;flex-wrap:wrap">
+          <span class="tile t-fox" style="width:36px;height:36px;border-radius:12px">${brandIcon('flame')}</span>
+          <span class="display" style="font-size:24px">${state.streakDays} hari</span>
+          <span class="streak-meta">${doneCount}/7 minggu ini</span>
+        </span>
+        <span class="sm muted" style="display:block;margin-top:6px">${done ? 'Mantap! Catatan hari ini sudah aman.' : 'Catat hari ini biar streak tidak putus.'}</span>
+      </span>
+      ${fox(86, done ? 'cheer' : 'think')}
+    </span>
+    <span class="week week-7">${weekDays.map(d => `<span class="coin ${d.ok ? 'done' : ''} ${d.isToday ? 'is-today' : ''}"><i>${d.ok ? icon('check') : (d.isToday ? '•' : '')}</i><span>${d.label}</span></span>`).join('')}</span>
+  </${tag}>`;
 }
 const services = [
   ['topup', 'Isi Saldo', 'navy', 'topup'],
@@ -2207,7 +2348,7 @@ const views = {
     const availableCats = EXPENSE_CATS.filter(c => !(c.id in state.budgets));
     return `<div class="stack">
       <section class="suit" style="padding:22px"><p class="sm" style="color:var(--peach)">Sisa budget ${MONTH_NAME}</p><p class="display num" style="font-size:32px;margin:4px 0 12px">${hidden(rem)}</p>${bar(pct(used, limit), rem < 0 ? 'var(--danger)' : 'var(--gold)')}<p class="xs num" style="margin-top:8px">${state.hideBalance ? '••••' : rp(used)} terpakai dari ${state.hideBalance ? '••••' : rp(limit)}</p></section>
-      <div class="row between"><h2 class="h">Budget bulanan</h2>${availableCats.length ? `<button class="btn btn-sm btn-soft tap" data-action="quick" data-id="addbudget">${icon('plus')} Budget</button>` : ''}</div>
+      <div class="row between"><h2 class="h">Budget bulanan</h2><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="addbudget">${icon('plus')} Budget</button></div>
       <div class="cards">${budgetEntries.map(([id, lim]) => {
         const c = category(id), v = cs[id] || 0, over = v > lim;
         return `<div class="card stack-sm"><div class="row">${tile(c.icon || c.id, c.tone)}<div class="grow"><p style="font-weight:700">${c.name}</p><p class="xs muted num">Batas ${hidden(lim)}</p></div><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="editbudget:${id}">Ubah</button></div>${bar(pct(v, lim), over ? 'var(--danger)' : c.color)}<p class="xs num ${over ? 'neg' : 'muted'}">${state.hideBalance ? `${pct(v, lim)}% terpakai` : (over ? `Lewat ${rp(v - lim)}` : `${rp(lim - v)} tersisa (${pct(v, lim)}% terpakai)`)}</p></div>`;
@@ -2572,7 +2713,7 @@ function drawCatat() {
     <label><span class="label" style="text-align:center">Nominal (Rp)</span><input class="amount-input num" id="mAmt" type="number" inputmode="numeric" min="0" value="${m.amount || ''}" placeholder="0"></label>
     <label><span class="label">Untuk apa?</span><input class="field" id="mDesc" maxlength="60" value="${esc(m.desc)}" placeholder="Contoh: Makan siang"></label>
     <div><p class="label">${m.type === 'income' ? 'Masuk ke dompet' : 'Bayar dari dompet'}</p><div class="hscroll">${state.wallets.map(w => `<button type="button" class="pick tap" data-action="mwallet" data-id="${w.id}" aria-pressed="${w.id === m.walletId}">${esc(w.name)}<span class="xs num muted" style="display:block">${hidden(w.balance)}</span></button>`).join('')}</div></div>
-    ${m.type === 'expense' ? `<div><p class="label">Kategori</p><div class="cats">${EXPENSE_CATS.map(c => `<button type="button" class="pick tap" data-action="mcat" data-id="${c.id}" aria-pressed="${c.id === m.categoryId}">${tile(c.icon || c.id, c.tone)}${c.short}</button>`).join('')}</div></div>` : ''}
+    ${m.type === 'expense' ? `<div><p class="label">Kategori</p><div class="cats">${[...EXPENSE_CATS, ...Object.keys(state.budgets).filter(k => !EXPENSE_CATS.some(c => c.id === k)).map(k => category(k))].map(c => `<button type="button" class="pick tap" data-action="mcat" data-id="${esc(c.id)}" aria-pressed="${c.id === m.categoryId}">${tile(c.icon || c.id, c.tone)}${esc(c.short)}</button>`).join('')}</div></div>` : ''}
     <label><span class="label">Tanggal</span><input class="field" id="mDate" type="date" value="${m.date}"></label>
     <p class="sm neg" id="formError" role="alert"></p></form>`,
     { tall: true, keepOpen: true, foot: slideSaveControl('slideManual', `Geser untuk simpan ${m.type === 'income' ? 'pemasukan' : 'pengeluaran'}`, (+m.amount || 0) <= 0) });
@@ -2648,18 +2789,46 @@ function openQuick(spec) {
 
   if (kind === 'addbudget') {
     const avail = EXPENSE_CATS.filter(c => !(c.id in state.budgets));
-    if (!avail.length) return toast('Semua kategori sudah punya budget');
+    const hasPreset = avail.length > 0;
     openPanel('Tambah budget', `<form id="quickForm" class="stack" novalidate>
-      <label><span class="label">Kategori</span><select class="field" name="catId">${avail.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}</select></label>
-      <label><span class="label">Batas per bulan (Rp)</span><input class="field num" name="amt" type="number" inputmode="numeric" min="10000" value="200000"></label>
+      <label><span class="label">Pilih kategori</span>
+        <select class="field" name="catMode" id="budgetCatMode">
+          ${avail.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+          <option value="__custom__" ${hasPreset ? '' : 'selected'}>+ Tulis kategori sendiri...</option>
+        </select>
+      </label>
+      <label id="customCatWrap" ${hasPreset ? 'hidden' : ''}><span class="label">Nama kategori baru</span>
+        <input class="field" name="customCat" id="customCatInput" maxlength="32" placeholder="Contoh: Skincare, Cicilan, Pendidikan">
+      </label>
+      <label><span class="label">Batas per bulan (Rp)</span>
+        <input class="field num" name="amt" type="number" inputmode="numeric" min="10000" value="200000">
+      </label>
       <p class="sm neg" id="formError" role="alert"></p></form>`,
       { foot: `<button class="btn btn-primary btn-wide tap" form="quickForm">Simpan budget</button>` });
+    const modeSel = $('#budgetCatMode');
+    const customWrap = $('#customCatWrap');
+    const customInp = $('#customCatInput');
+    modeSel.onchange = () => {
+      const isCustom = modeSel.value === '__custom__';
+      customWrap.hidden = !isCustom;
+      if (isCustom) customInp.focus();
+    };
     $('#quickForm').onsubmit = e => {
       e.preventDefault();
-      const f = e.target, amt = Math.round(+f.elements.amt.value || 0);
+      const f = e.target;
+      const amt = Math.round(+f.elements.amt.value || 0);
+      let catKey = modeSel.value;
+      if (catKey === '__custom__') {
+        const raw = (customInp.value || '').trim();
+        if (!raw) { $('#formError').textContent = 'Tulis nama kategori barunya dulu.'; return; }
+        // Cek apakah cocok dengan kategori preset agar otomatis sinkron
+        const presetMatch = EXPENSE_CATS.find(c => c.name.toLowerCase() === raw.toLowerCase() || c.short.toLowerCase() === raw.toLowerCase());
+        catKey = presetMatch ? presetMatch.id : raw;
+      }
       if (amt < 10000) { $('#formError').textContent = 'Minimal budget Rp 10.000.'; return; }
-      state.budgets[f.elements.catId.value] = amt; cloudCall(() => window.RupipoyCloud.saveBudget({ categoryId: f.elements.catId.value, limit: amt }));
-      persist(); closePanel(); render(); toast('Budget ditambahkan');
+      state.budgets[catKey] = amt;
+      cloudCall(() => window.RupipoyCloud.saveBudget({ categoryId: catKey, limit: amt }));
+      persist(); closePanel(); render(); toast(`Budget ${category(catKey).name} disimpan`);
     };
     return;
   }
@@ -3249,7 +3418,7 @@ function drawReview() {
 
     ${r.type === 'expense' ? `<div class="stack-sm">
       <p class="xs muted" style="font-weight:700">Kategori</p>
-      <div class="hscroll">${EXPENSE_CATS.map(c => `<button type="button" class="tr-chip tap" data-action="rcat" data-id="${c.id}" aria-pressed="${c.id === r.categoryId}">${c.name}</button>`).join('')}</div>
+      <div class="hscroll">${[...EXPENSE_CATS, ...Object.keys(state.budgets).filter(k => !EXPENSE_CATS.some(c => c.id === k)).map(k => category(k))].map(c => `<button type="button" class="tr-chip tap" data-action="rcat" data-id="${esc(c.id)}" aria-pressed="${c.id === r.categoryId}">${esc(c.name)}</button>`).join('')}</div>
     </div>` : ''}
 
     <div class="stack-sm">
