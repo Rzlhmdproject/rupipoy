@@ -1916,31 +1916,294 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
 }
 .streak .week-7 .coin svg { width: 14px; height: 14px; stroke-width: 2.8; }
 
-/* ---------- Admin Approval & Lynk.id Order Note ---------- */
-.ap-card {
+/* ---------- Admin Approval & Waiting Screen (Flagship Super App Design) ---------- */
+.ap-wrap {
+  position: relative;
+  z-index: 2;
   width: 100%;
-  max-width: 400px;
-  margin: auto;
-  background: #FFFFFF;
-  color: var(--ink);
-  border-radius: 28px;
-  padding: 28px 22px 22px;
-  box-shadow: 0 28px 56px -18px rgba(0,0,0,.55);
+  min-height: 100%;
   display: flex;
   flex-direction: column;
-  gap: 12px;
-  text-align: center;
+  align-items: center;
+  justify-content: center;
+  padding: 28px 20px;
 }
-.ap-note-box {
-  background: #FAF7F4;
-  border: 1px solid var(--line);
-  border-radius: 16px;
-  padding: 12px;
+.ap-wrap::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  background-image:
+    linear-gradient(rgba(255,255,255,.03) 1px, transparent 1px),
+    linear-gradient(90deg, rgba(255,255,255,.03) 1px, transparent 1px);
+  background-size: 40px 40px;
+  mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 30%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 75% 65% at 50% 45%, #000 30%, transparent 100%);
+  pointer-events: none;
+}
+.ap-card {
+  position: relative;
+  width: 100%;
+  max-width: 392px;
+  background: linear-gradient(180deg, #FFFFFF 0%, #FAF7F3 100%);
+  color: var(--ink);
+  border-radius: 32px;
+  padding: 34px 24px 24px;
+  border: 1px solid rgba(255,255,255,.95);
+  box-shadow:
+    inset 0 2px 0 rgba(255,255,255,1),
+    0 34px 70px -22px rgba(0,0,0,.62),
+    0 0 0 1px rgba(255,255,255,.08);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  text-align: center;
+  animation: apCardIn 520ms var(--ease-spring) backwards;
+}
+@keyframes apCardIn {
+  from { opacity: 0; transform: translateY(22px) scale(.96); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Animated Radar Halo around Avatar */
+.ap-av-stage {
+  position: relative;
+  width: 84px;
+  height: 84px;
+  display: grid;
+  place-items: center;
+  margin-bottom: 2px;
+}
+.ap-av-ring {
+  position: absolute;
+  inset: 0;
+  border-radius: 50%;
+  border: 1.5px dashed rgba(229,160,0,.55);
+  animation: apSpin 12s linear infinite;
+}
+.ap-av-pulse {
+  position: absolute;
+  inset: 6px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(242,185,59,.26), transparent 72%);
+  animation: apPulse 2.4s ease-in-out infinite;
+}
+@keyframes apSpin { to { transform: rotate(360deg); } }
+@keyframes apPulse {
+  0%, 100% { transform: scale(.92); opacity: .65; }
+  50%      { transform: scale(1.18); opacity: 1; }
+}
+.ap-avatar {
+  position: relative;
+  z-index: 2;
+  width: 62px;
+  height: 62px;
+  border-radius: 50%;
+  overflow: hidden;
+  background: #F4E8DA;
+  border: 2.5px solid #E5C9A8;
+  box-shadow: 0 10px 22px -8px rgba(95,70,45,.36);
+}
+.ap-avatar img { width: 100%; height: 100%; object-fit: cover; display: block; }
+
+.ap-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 7px;
+  padding: 5px 12px;
+  border-radius: 99px;
+  background: linear-gradient(180deg, #FFF8E6, #FCEFC9);
+  border: 1px solid #F0D589;
+  color: #825300;
+  font-size: 10.5px;
+  font-weight: 800;
+  letter-spacing: .07em;
+  text-transform: uppercase;
+}
+.ap-pill i {
+  width: 6.5px;
+  height: 6.5px;
+  border-radius: 50%;
+  background: #E5A000;
+  box-shadow: 0 0 8px rgba(229,160,0,.7);
+  animation: pulseMic 1.2s ease-in-out infinite;
+}
+.ap-pill.is-bad {
+  background: var(--danger-bg);
+  border-color: #EFC6C3;
+  color: var(--danger);
+}
+.ap-pill.is-bad i { background: var(--danger); box-shadow: none; animation: none; }
+
+.ap-title {
+  font-family: var(--font-display);
+  font-size: 24px;
+  font-weight: 700;
+  letter-spacing: -.03em;
+  line-height: 1.15;
+  color: var(--navy-900);
+}
+.ap-sub {
+  font-size: 13px;
+  font-weight: 500;
+  line-height: 1.5;
+  color: var(--muted);
+  max-width: 290px;
+  margin-top: -6px;
+}
+.ap-email {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  max-width: 100%;
+  padding: 6px 13px;
+  border-radius: 99px;
+  background: #F2F4F8;
+  border: 1px solid #E3E7EF;
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--navy-700);
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* Live 3-Step Verification Stepper */
+.ap-steps {
+  width: 100%;
+  display: grid;
+  grid-template-columns: repeat(3, 1fr);
+  gap: 6px;
+  padding: 12px 10px 10px;
+  border-radius: 18px;
+  background: #F6F3EE;
+  border: 1px solid #E9E2DA;
+  position: relative;
+}
+.ap-step {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: #8A8591;
+}
+.ap-step i {
+  width: 24px;
+  height: 24px;
+  border-radius: 50%;
+  display: grid;
+  place-items: center;
+  font-style: normal;
+  font-size: 11px;
+  font-weight: 800;
+  background: #E5E0DA;
+  color: #8A8591;
+}
+.ap-step.done { color: var(--success); }
+.ap-step.done i {
+  background: linear-gradient(145deg, #229866, #17704A);
+  color: #fff;
+  box-shadow: 0 4px 10px -4px rgba(23,112,74,.55);
+}
+.ap-step.active { color: var(--navy-900); }
+.ap-step.active i {
+  background: linear-gradient(145deg, #FCE08B, var(--gold));
+  color: #5E3A00;
+  box-shadow: 0 0 0 4px rgba(242,185,59,.24);
+  animation: apStepPulse 1.6s ease-in-out infinite;
+}
+@keyframes apStepPulse {
+  0%, 100% { box-shadow: 0 0 0 3px rgba(242,185,59,.20); }
+  50%      { box-shadow: 0 0 0 7px rgba(242,185,59,.06); }
+}
+
+.ap-order {
+  width: 100%;
+  padding: 13px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 1px solid #E7DFD6;
+  box-shadow: inset 0 1px 0 #fff, 0 6px 14px -10px rgba(23,30,52,.12);
   display: flex;
   flex-direction: column;
   gap: 8px;
   text-align: left;
 }
+.ap-order-row {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+.ap-order-row input {
+  flex: 1;
+  min-width: 0;
+  height: 44px;
+  padding: 0 12px;
+  border-radius: 12px;
+  border: 1px solid #DFD7CE;
+  background: #FAF8F5;
+  font-size: 13px;
+  font-weight: 600;
+  color: var(--ink);
+  outline: none;
+  transition: border-color 150ms, background 150ms, box-shadow 150ms;
+}
+.ap-order-row input:focus {
+  background: #fff;
+  border-color: var(--navy-700);
+  box-shadow: 0 0 0 3px var(--navy-50);
+}
+.ap-order-row button {
+  flex: none;
+  height: 44px;
+  padding: 0 18px;
+  border-radius: 12px;
+  background: linear-gradient(180deg, #324067 0%, var(--navy-900) 100%);
+  color: #fff;
+  font-size: 13px;
+  font-weight: 700;
+  box-shadow: inset 0 1px 0 rgba(255,255,255,.2), 0 8px 16px -8px rgba(23,30,52,.55);
+}
+
+.ap-actions {
+  width: 100%;
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 10px;
+  margin-top: 2px;
+  padding-top: 14px;
+  border-top: 1px solid #ECE6DF;
+}
+.ap-actions button {
+  height: 46px;
+  border-radius: 99px;
+  font-size: 13.5px;
+  font-weight: 700;
+  transition: transform 120ms, background 150ms;
+}
+.ap-actions button:active { transform: scale(.97); }
+.ap-btn-check {
+  background: linear-gradient(180deg, #F3F5FA, #E6EAF2);
+  border: 1px solid #D9DFEB;
+  color: var(--navy-900);
+}
+.ap-btn-out {
+  background: transparent;
+  border: 1px solid #EADCD9;
+  color: var(--danger);
+}
+.ap-btn-out:hover { background: var(--danger-bg); }
+.ap-brand-foot {
+  margin-top: 16px;
+  font-size: 11px;
+  font-weight: 700;
+  letter-spacing: .06em;
+  text-transform: uppercase;
+  color: rgba(255,245,233,.48);
+}
+
 .adm-item {
   background: var(--surface);
   border: 1px solid var(--line);
@@ -3602,23 +3865,34 @@ render(true);
 function showApprovalGate(info) {
   const gate = $('#authGate'); if (!gate) return;
   const rejected = info.accessStatus === 'rejected';
-  gate.innerHTML = `<div class="brimo-shell" style="justify-content:center">
+  gate.innerHTML = `<div class="ap-wrap">
     <div class="ap-card">
-      <div class="brimo-crest" style="width:76px;height:76px;margin:0 auto 2px;border-radius:24px"><img src="${ASSETS.head}" alt="Rupipoy"></div>
-      <span class="tag ${rejected ? 'tag-bad' : 'tag-warn'}" style="margin:0 auto">${rejected ? 'Akses Ditolak' : 'Menunggu Persetujuan'}</span>
-      <h1 style="font:700 20px/1.2 var(--font-display)">${rejected ? 'Akun belum bisa diakses' : 'Pendaftaran sedang dicek'}</h1>
-      <p class="sm muted">${rejected ? 'Hubungi admin jika ini kekeliruan.' : 'Admin sedang memverifikasi akunmu sebelum akses dibuka.'}</p>
-      <p class="xs muted" style="font-weight:700">${esc(info.email || '')}</p>
-      ${!rejected ? `<form id="orderNoteForm" class="ap-note-box">
-        <span class="xs muted" style="font-weight:700">Email / No. Order Lynk.id (opsional)</span>
-        <input class="rev-field" id="orderNoteInput" maxlength="160" value="${esc(info.orderNote || '')}" placeholder="Contoh: order@email.com / #LYNK-123">
-        <button type="submit" class="btn btn-sm btn-primary tap">Kirim info order</button>
+      <div class="ap-av-stage">
+        ${!rejected ? '<i class="ap-av-pulse" aria-hidden="true"></i><i class="ap-av-ring" aria-hidden="true"></i>' : ''}
+        <span class="ap-avatar"><img src="${ASSETS.head}" alt="Rupipoy"></span>
+      </div>
+      <span class="ap-pill ${rejected ? 'is-bad' : ''}"><i></i>${rejected ? 'Akses ditolak' : 'Verifikasi berjalan'}</span>
+      <h1 class="ap-title">${rejected ? 'Akun belum dapat diakses' : 'Akun sedang diverifikasi'}</h1>
+      <p class="ap-sub">${rejected ? 'Hubungi admin jika kamu sudah melakukan pembayaran di Lynk.id.' : 'Kami sedang mencocokkan akunmu. Setelah disetujui, dashboard langsung terbuka.'}</p>
+      ${info.email ? `<span class="ap-email">${esc(info.email)}</span>` : ''}
+      ${!rejected ? `<div class="ap-steps" aria-label="Progres verifikasi">
+        <span class="ap-step done"><i>✓</i>Daftar</span>
+        <span class="ap-step active"><i>2</i>Cek Admin</span>
+        <span class="ap-step"><i>3</i>Aktif</span>
+      </div>
+      <form id="orderNoteForm" class="ap-order">
+        <span class="xs muted" style="font-weight:700">Email / No. Order Lynk.id <span style="font-weight:500">(opsional)</span></span>
+        <div class="ap-order-row">
+          <input id="orderNoteInput" maxlength="160" value="${esc(info.orderNote || '')}" placeholder="order@email.com / #LYNK">
+          <button type="submit" class="tap">Kirim</button>
+        </div>
       </form>` : ''}
-      <div class="flow" style="margin-top:4px">
-        <button type="button" class="btn btn-soft tap" id="recheckStatusBtn">Cek status</button>
-        <button type="button" class="btn btn-outline-danger tap" id="gateSignOutBtn">Keluar</button>
+      <div class="ap-actions">
+        <button type="button" class="ap-btn-check tap" id="recheckStatusBtn">Cek status</button>
+        <button type="button" class="ap-btn-out tap" id="gateSignOutBtn">Keluar</button>
       </div>
     </div>
+    <p class="ap-brand-foot">Rupipoy • Aman dengan Clerk</p>
   </div>`;
   gate.hidden = false;
   if ($('#orderNoteForm')) {
@@ -3626,7 +3900,7 @@ function showApprovalGate(info) {
       e.preventDefault();
       const val = $('#orderNoteInput').value.trim();
       await window.RupipoyCloud.saveOrderNote(val);
-      toast('Info order dikirim ke admin');
+      toast('Info order dikirim ke admin ✓');
     };
   }
   $('#recheckStatusBtn').onclick = () => location.reload();
