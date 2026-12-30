@@ -3489,6 +3489,23 @@ const actions = {
   service: id => serviceMap[id](), quick: openQuick, voice: openVoice, history: () => openInsight('riwayat'), export: openExport,
   close: closePanel, 'open-streak': openStreak, itab: openInsight,
   'edit-profile': openEditProfile, 'tx-detail': openTxDetail, 'open-admin': openAdminPanel,
+  'adm-filter': id => { admFilter = id; drawAdminPanel(); },
+  'adm-set': async spec => {
+    const idx = spec.lastIndexOf(':');
+    const uid = spec.slice(0, idx), st = spec.slice(idx + 1);
+    try {
+      toast('Memperbarui status...');
+      await window.RupipoyCloud.adminSetStatus(uid, st);
+      const u = admUsers.find(x => x.user_id === uid);
+      if (u) u.status = st;
+      state.pendingCount = admUsers.filter(x => x.status === 'pending').length;
+      drawAdminPanel();
+      render();
+      toast(st === 'approved' ? 'User disetujui ✓' : 'User ditolak');
+    } catch (e) {
+      toast(e?.message || 'Gagal mengubah status');
+    }
+  },
   'cloud-signout': async () => {
     toast('Keluar dari akun...');
     try { localStorage.removeItem(STORE_KEY); } catch (e) {}
