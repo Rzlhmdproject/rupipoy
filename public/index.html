@@ -2369,6 +2369,251 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
 }
 .auth-foot-link b { color: var(--navy-900); }
 .auth-foot-link:disabled { opacity: .5; cursor: default; }
+
+/* === Colorful Soft Neumorphism + Cute Living Animations === */
+@keyframes rpFloatSoft {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-4px); }
+}
+@keyframes rpMicPulse {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(242, 140, 40, .42), 0 12px 24px -8px rgba(242, 140, 40, .65), inset 0 2px 3px rgba(255,255,255,.45); }
+  50% { box-shadow: 0 0 0 11px rgba(242, 140, 40, 0), 0 14px 26px -8px rgba(242, 140, 40, .75), inset 0 2px 3px rgba(255,255,255,.55); }
+}
+@keyframes rpHeroShimmer {
+  0% { transform: translateX(-140%) skewX(-18deg); }
+  28%, 100% { transform: translateX(240%) skewX(-18deg); }
+}
+@keyframes rpWiggle {
+  0%, 100% { transform: rotate(0deg) scale(1); }
+  25% { transform: rotate(-6deg) scale(1.06); }
+  65% { transform: rotate(6deg) scale(1.06); }
+}
+@keyframes rpFlameBeat {
+  0%, 100% { transform: scale(1) rotate(-2deg); filter: drop-shadow(0 0 2px rgba(249, 115, 22, .35)); }
+  50% { transform: scale(1.13) rotate(3deg); filter: drop-shadow(0 0 8px rgba(249, 115, 22, .7)); }
+}
+@keyframes rpCardPop {
+  from { opacity: 0; transform: translateY(10px) scale(.985); }
+  to { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+/* Warm pastel ambient canvas */
+body {
+  background-color: #F3EDE6 !important;
+  background-image:
+    radial-gradient(62% 38% at 10% 0%, rgba(255, 214, 170, .38) 0%, transparent 70%),
+    radial-gradient(58% 36% at 92% 4%, rgba(186, 224, 255, .36) 0%, transparent 72%) !important;
+}
+
+/* Tactile extruded Soft Neumorphism cards */
+.card {
+  background: linear-gradient(145deg, #FBF8F4, #EFE8E0) !important;
+  border: 1px solid rgba(255, 255, 255, .75) !important;
+  box-shadow:
+    8px 10px 22px rgba(173, 156, 138, .28),
+    -6px -6px 16px rgba(255, 255, 255, .92) !important;
+}
+
+/* Hero Navy Balance Card with golden rim + gentle shimmer */
+.suit.wallet {
+  position: relative;
+  overflow: hidden;
+  background: linear-gradient(145deg, #2B3960 0%, #1F2947 68%, #2E3D66 100%) !important;
+  border: 1.5px solid rgba(242, 185, 59, .38) !important;
+  box-shadow:
+    10px 14px 28px rgba(31, 41, 71, .34),
+    -4px -4px 14px rgba(255, 255, 255, .65),
+    inset 0 1px 0 rgba(255, 240, 200, .28) !important;
+}
+.suit.wallet::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  width: 48%;
+  background: linear-gradient(90deg, transparent, rgba(255, 234, 184, .16), transparent);
+  pointer-events: none;
+  animation: rpHeroShimmer 6.5s ease-in-out infinite;
+}
+.suit.wallet .fox-wrap, .suit.wallet > img, .suit.wallet .mascot {
+  animation: rpFloatSoft 3.6s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+/* Colorful Soft-Neumorphic 4 Quick-Action Tiles */
+.card.services {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  padding: 2px 0 !important;
+}
+.card.services .service {
+  border-radius: 20px !important;
+  padding: 12px 6px !important;
+  border: 1px solid rgba(255, 255, 255, .82) !important;
+  box-shadow:
+    6px 8px 16px rgba(173, 156, 138, .26),
+    -5px -5px 14px rgba(255, 255, 255, .95) !important;
+  transition: transform 220ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 180ms ease;
+}
+.card.services .service:nth-child(1) { background: linear-gradient(145deg, #ECFCF4, #D9F5E8) !important; }
+.card.services .service:nth-child(2) { background: linear-gradient(145deg, #FFF7E8, #FCEBD0) !important; }
+.card.services .service:nth-child(3) { background: linear-gradient(145deg, #ECF5FF, #D8EAFE) !important; }
+.card.services .service:nth-child(4) { background: linear-gradient(145deg, #F5EFFF, #E8DEFD) !important; }
+.card.services .service:hover { transform: translateY(-3px) scale(1.03); }
+.card.services .service:hover svg, .card.services .service:active svg {
+  animation: rpWiggle 420ms ease both;
+}
+.card.services .service:active {
+  transform: scale(.94);
+  box-shadow:
+    inset 4px 4px 10px rgba(160, 145, 130, .24),
+    inset -3px -3px 8px rgba(255, 255, 255, .85) !important;
+}
+
+/* Concave recessed progress track */
+.split, .split-empty {
+  box-shadow:
+    inset 2px 3px 6px rgba(165, 148, 130, .28),
+    inset -2px -2px 5px rgba(255, 255, 255, .85) !important;
+  border-radius: 99px !important;
+}
+
+/* Warm golden-amber tinted Streak card with lively flame */
+.streak {
+  background: linear-gradient(145deg, #FFF4DC, #FBE6BE) !important;
+  border: 1px solid rgba(255, 255, 255, .78) !important;
+  box-shadow:
+    8px 10px 22px rgba(201, 164, 102, .28),
+    -6px -6px 16px rgba(255, 255, 255, .92) !important;
+}
+.streak .s-flame, .streak .flame, .streak [data-icon="flame"], .streak svg.lucide-flame {
+  animation: rpFlameBeat 1.9s ease-in-out infinite;
+  transform-origin: center bottom;
+}
+
+/* Raised Neumorphic bottom navigation & pulsing golden Mic button */
+.tabbar {
+  background: rgba(247, 241, 234, .94) !important;
+  backdrop-filter: blur(14px);
+  -webkit-backdrop-filter: blur(14px);
+  border-top: 1px solid rgba(255, 255, 255, .85) !important;
+  box-shadow: 0 -8px 24px rgba(173, 156, 138, .22) !important;
+}
+.tabbar .snap {
+  animation: rpMicPulse 2.6s ease-in-out infinite;
+  transition: transform 200ms cubic-bezier(.34, 1.56, .64, 1);
+}
+.tabbar .snap:active { transform: scale(.92); }
+.tabbar .nav .pill {
+  transition: transform 220ms cubic-bezier(.34, 1.56, .64, 1), background 180ms ease;
+}
+.tabbar .nav:active .pill { transform: scale(.9); }
+
+/* Smooth staggered pop entrance */
+.home .o1, .home .o2, .home .o3, .home .o4, .home .o5, .home .o6 {
+  animation: rpCardPop 340ms cubic-bezier(.22, 1, .36, 1) both;
+}
+.home .o2 { animation-delay: 45ms; }
+.home .o3 { animation-delay: 90ms; }
+.home .o4 { animation-delay: 135ms; }
+.home .o5 { animation-delay: 175ms; }
+.home .o6 { animation-delay: 215ms; }
+
+@media (prefers-reduced-motion: reduce) {
+  .suit.wallet::after, .suit.wallet .fox-wrap, .suit.wallet > img, .suit.wallet .mascot,
+  .streak .s-flame, .streak .flame, .streak [data-icon="flame"], .streak svg.lucide-flame,
+  .tabbar .snap, .home .o1, .home .o2, .home .o3, .home .o4, .home .o5, .home .o6 {
+    animation: none !important;
+  }
+}
+
+/* === Playful Colorful 3D Tactile Upgrade (B) === */
+.card.services .service {
+  border-radius: 20px !important;
+  border-width: 1.5px !important;
+  transition: transform 140ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 120ms ease !important;
+}
+.card.services .service:nth-child(1) {
+  background: linear-gradient(180deg, #E8FCF2, #D0F5E3) !important;
+  border-color: #9EE2C0 !important;
+  box-shadow: 0 4px 0 #7BCFA5, 0 8px 16px -6px rgba(16, 138, 90, .28) !important;
+}
+.card.services .service:nth-child(2) {
+  background: linear-gradient(180deg, #FFF7DF, #FDE8B3) !important;
+  border-color: #F6CF78 !important;
+  box-shadow: 0 4px 0 #E0AE42, 0 8px 16px -6px rgba(217, 155, 25, .28) !important;
+}
+.card.services .service:nth-child(3) {
+  background: linear-gradient(180deg, #EBF4FF, #CFE4FF) !important;
+  border-color: #99C4F8 !important;
+  box-shadow: 0 4px 0 #6FA6EB, 0 8px 16px -6px rgba(37, 99, 235, .26) !important;
+}
+.card.services .service:nth-child(4) {
+  background: linear-gradient(180deg, #F3ECFF, #E3D3FE) !important;
+  border-color: #C3A6F9 !important;
+  box-shadow: 0 4px 0 #A07BEA, 0 8px 16px -6px rgba(109, 40, 217, .24) !important;
+}
+.card.services .service:active {
+  transform: translateY(3px) scale(.97) !important;
+  box-shadow: 0 1px 0 rgba(0, 0, 0, .14), 0 3px 8px rgba(0, 0, 0, .08) !important;
+}
+.tabbar .snap {
+  background: linear-gradient(180deg, #FF9447, #F26E1F) !important;
+  border: 2px solid #FFF8EE !important;
+  box-shadow: 0 5px 0 #C44E0E, 0 10px 20px -6px rgba(242, 110, 31, .55) !important;
+  transition: transform 130ms cubic-bezier(.34, 1.56, .64, 1), box-shadow 120ms ease !important;
+}
+.tabbar .snap:active {
+  transform: translateY(3px) scale(.95) !important;
+  box-shadow: 0 1px 0 #C44E0E, 0 4px 10px rgba(242, 110, 31, .35) !important;
+}
+.streak {
+  background: linear-gradient(145deg, #FFF5DB, #FCE4A8) !important;
+  border: 1.5px solid #F6D585 !important;
+  box-shadow: 0 4px 0 #E4BC63, 0 10px 20px -8px rgba(201, 150, 48, .28) !important;
+}
+
+/* === Fix alignment & polish inside .auth-sheet === */
+.auth-tabs button {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  width: 100% !important;
+  padding: 0 12px !important;
+}
+.auth-submit {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 0 20px !important;
+  letter-spacing: .01em;
+}
+.auth-google-btn {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  text-align: center !important;
+  padding: 0 16px !important;
+}
+.auth-close {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+  padding: 0 !important;
+  text-align: center !important;
+}
+.auth-foot-link {
+  display: block !important;
+  text-align: center !important;
+  padding: 4px 8px !important;
+}
+.auth-eye {
+  display: flex !important;
+  align-items: center !important;
+  justify-content: center !important;
+}
 </style>
 </head>
 <body>
