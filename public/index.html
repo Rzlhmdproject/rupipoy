@@ -2676,6 +2676,72 @@ body {
   overflow: visible !important;
   padding-bottom: 18px !important;
 }
+
+/* === Tahap 1: Goal Ring + Milestones & PIN App Lock === */
+.goal-v2 { gap: 12px !important; }
+.goal-v2-top { display: flex; align-items: center; gap: 14px; }
+.goal-ring-wrap { position: relative; width: 68px; height: 68px; flex: none; }
+.goal-ring-wrap svg { width: 68px; height: 68px; transform: rotate(-90deg); }
+.goal-ring-bg { fill: none; stroke: #EFE8E0; stroke-width: 7; }
+.goal-ring-fg { fill: none; stroke: #F2B93B; stroke-width: 7; stroke-linecap: round; transition: stroke-dashoffset 480ms cubic-bezier(.22,1,.36,1); }
+.goal-ring-fg.is-done { stroke: #10B981; }
+.goal-ring-pct { position: absolute; inset: 0; display: grid; place-items: center; font: 800 15px/1 var(--font-display); color: var(--navy-900); }
+.goal-milestones { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; margin-top: 2px; }
+.goal-ms {
+  height: 26px; border-radius: 99px; display: flex; align-items: center; justify-content: center; gap: 3px;
+  font-size: 11px; font-weight: 800; background: #F1ECE6; color: #8A7F74; border: 1px solid #E5DDD4;
+}
+.goal-ms.hit { background: #E3F9EE; color: #047857; border-color: #9EE2C0; }
+.goal-eta { font-size: 11.5px; font-weight: 700; color: #047857; background: #E9FBF2; padding: 5px 10px; border-radius: 10px; align-self: flex-start; }
+
+/* Fullscreen PIN Lock Overlay */
+.pin-overlay {
+  position: fixed; inset: 0; z-index: 10050;
+  background: radial-gradient(75% 45% at 50% 0%, #2D3C66 0%, #19223B 72%);
+  color: #FFF; display: flex; flex-direction: column; align-items: center; justify-content: center;
+  padding: 28px 24px calc(28px + env(safe-area-inset-bottom, 0px));
+}
+.pin-overlay[hidden] { display: none; }
+.pin-fox { width: 76px; height: 76px; border-radius: 50%; object-fit: cover; border: 2.5px solid #F2B93B; box-shadow: 0 10px 24px rgba(0,0,0,.35); margin-bottom: 14px; }
+.pin-title { font: 800 22px/1.2 var(--font-display); margin-bottom: 4px; text-align: center; }
+.pin-sub { font-size: 13px; color: rgba(255,245,233,.72); margin-bottom: 22px; text-align: center; }
+.pin-dots { display: flex; gap: 14px; margin-bottom: 26px; min-height: 18px; }
+.pin-dot { width: 15px; height: 15px; border-radius: 50%; border: 2px solid rgba(255,255,255,.45); background: transparent; transition: transform 140ms, background 140ms, border-color 140ms; }
+.pin-dot.filled { background: #F2B93B; border-color: #F2B93B; transform: scale(1.12); }
+.pin-dots.shake { animation: pinShake 320ms ease; }
+@keyframes pinShake {
+  0%,100% { transform: translateX(0); }
+  22% { transform: translateX(-10px); }
+  48% { transform: translateX(10px); }
+  74% { transform: translateX(-6px); }
+}
+.pin-pad { display: grid; grid-template-columns: repeat(3, 76px); gap: 14px 20px; }
+.pin-key {
+  width: 76px; height: 76px; border-radius: 50%; border: 1px solid rgba(255,255,255,.16);
+  background: rgba(255,255,255,.1); color: #FFF; font: 700 26px/1 var(--font-display);
+  display: flex; align-items: center; justify-content: center; text-align: center;
+  cursor: pointer; transition: transform 100ms, background 120ms;
+}
+.pin-key:active { transform: scale(.92); background: rgba(242,185,59,.35); }
+.pin-key.is-ghost { background: transparent; border-color: transparent; font-size: 14px; font-weight: 700; color: rgba(255,245,233,.75); }
+.pin-err { color: #FCA5A5; font-size: 12.5px; font-weight: 700; min-height: 18px; margin-bottom: 10px; text-align: center; }
+
+/* === Tahap 2: Tagihan Rutin & Hutang/Piutang === */
+.bill-card, .debt-card { gap: 10px !important; }
+.debt-tabs { display: grid; grid-template-columns: 1fr 1fr; background: #EFE9E2; padding: 4px; border-radius: 14px; gap: 4px; }
+.debt-tabs button {
+  height: 36px; border-radius: 10px; border: 0; background: transparent;
+  font-size: 13px; font-weight: 700; color: #64748B; cursor: pointer;
+  display: flex; align-items: center; justify-content: center; text-align: center;
+}
+.debt-tabs button[aria-pressed="true"] { background: #FFF; color: var(--navy-900); box-shadow: 0 2px 6px rgba(15,23,42,.08); }
+.wa-btn {
+  display: inline-flex; align-items: center; justify-content: center; gap: 5px;
+  background: #E3F9EE; color: #047857; border: 1px solid #9EE2C0;
+  border-radius: 99px; font-size: 12.5px; font-weight: 700; padding: 0 12px; height: 34px; text-decoration: none;
+}
+.wa-btn:active { transform: scale(.96); }
+.pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
 </style>
 </head>
 <body>
@@ -2936,6 +3002,8 @@ function defaultState() {
     weeklyOverAmount: 0,
     showWeeklyCheckin: false,
     savingsGoals: [],
+    recurringBills: [],
+    debts: [],
     wallets: [
       { id: 'bank', name: 'Rekening Utama', balance: 0 },
       { id: 'ewallet', name: 'E-Wallet', balance: 0 },
@@ -2953,6 +3021,8 @@ try {
     if (!state.profileName || state.profileName.trim().toLowerCase() === 'kiya') state.profileName = 'Pengguna';
     if (!state.budgets || typeof state.budgets !== 'object') state.budgets = defaultState().budgets;
     if (!Array.isArray(state.savingsGoals)) state.savingsGoals = defaultState().savingsGoals;
+    if (!Array.isArray(state.recurringBills)) state.recurringBills = [];
+    if (!Array.isArray(state.debts)) state.debts = [];
     if (!['beranda', 'rencana', 'dompet', 'profil'].includes(state.nav)) state.nav = 'beranda';
   }
 } catch (e) {}
@@ -3173,9 +3243,44 @@ const views = {
       }).join('') || emptyState('Belum ada budget. Tekan tombol + Budget untuk menambahkan.')}</div>
       <div class="row between"><h2 class="h">Target tabungan</h2><button class="btn btn-sm btn-primary tap" data-action="quick" data-id="addgoal">${icon('plus')} Target baru</button></div>
       <div class="cards">${state.savingsGoals.map(g => {
-        const p = pct(g.saved, g.target), reached = g.saved >= g.target && g.target > 0;
-        return `<div class="card stack-sm ${reached ? 'goal-done' : ''}"><div class="row">${tile('piggy', 'fox')}<div class="grow"><p style="font-weight:700">${esc(g.name)} ${reached ? '<span class="tag tag-ok">Tercapai!</span>' : ''}</p><p class="xs muted num">${hidden(g.saved)} dari ${hidden(g.target)}</p></div><button class="mini-btn tap" data-action="quick" data-id="editgoal:${g.id}" aria-label="Ubah ${esc(g.name)}">${icon('pencil')}</button><b class="display num" style="font-size:18px">${p}%</b></div>${bar(p, reached ? 'var(--success)' : 'var(--fox)')}<button class="btn btn-sm ${reached ? 'btn-soft' : 'btn-soft'} tap" data-action="quick" data-id="savegoal:${g.id}">${reached ? 'Tambah tabungan' : 'Setor tabungan'}</button></div>`;
-      }).join('') || emptyState('Belum ada target tabungan. Buat target pertamamu!')}</div></div>`;
+        const p = Math.min(100, pct(g.saved, g.target)), reached = g.saved >= g.target && g.target > 0;
+        const circ = 2 * Math.PI * 28, off = circ * (1 - p / 100);
+        const deps = state.transactions.filter(t => t.type === 'saving' && String(t.goalId) === String(g.id));
+        let eta = '';
+        if (!reached && deps.length >= 2) {
+          const ds = deps.map(t => new Date(t.date + 'T12:00:00').getTime()).sort((a,b) => a - b);
+          const spanDays = Math.max(7, (Date.now() - ds[0]) / 86400000);
+          const daily = sum(deps, t => t.amount) / spanDays;
+          if (daily > 0) {
+            const needDays = Math.ceil((g.target - g.saved) / daily);
+            if (needDays <= 1825) {
+              const dt = new Date(Date.now() + needDays * 86400000);
+              eta = `Estimasi tercapai: ${dt.toLocaleDateString('id-ID', { day: 'numeric', month: 'short', year: dt.getFullYear() !== new Date().getFullYear() ? 'numeric' : undefined })}`;
+            }
+          }
+        }
+        return `<div class="card stack-sm goal-v2 ${reached ? 'goal-done' : ''}">
+          <div class="goal-v2-top">
+            <div class="goal-ring-wrap">
+              <svg viewBox="0 0 68 68"><circle class="goal-ring-bg" cx="34" cy="34" r="28"/><circle class="goal-ring-fg ${reached ? 'is-done' : ''}" cx="34" cy="34" r="28" stroke-dasharray="${circ.toFixed(1)}" stroke-dashoffset="${off.toFixed(1)}"/></svg>
+              <span class="goal-ring-pct num">${p}%</span>
+            </div>
+            <div class="grow" style="min-width:0">
+              <p style="font-weight:800;font-size:15.5px">${esc(g.name)} ${reached ? '<span class="tag tag-ok">Tercapai!</span>' : ''}</p>
+              <p class="xs muted num" style="margin-top:2px">${hidden(g.saved)} dari ${hidden(g.target)}</p>
+            </div>
+            <button class="mini-btn tap" data-action="quick" data-id="editgoal:${esc(g.id)}" aria-label="Ubah ${esc(g.name)}">${icon('pencil')}</button>
+          </div>
+          <div class="goal-milestones">
+            ${[25, 50, 75, 100].map(m => `<span class="goal-ms ${p >= m ? 'hit' : ''}">${p >= m ? '✓ ' : ''}${m}%</span>`).join('')}
+          </div>
+          ${eta ? `<span class="goal-eta">${eta}</span>` : ''}
+          <button class="btn btn-sm btn-soft tap" data-action="quick" data-id="savegoal:${esc(g.id)}">${reached ? 'Tambah tabungan' : 'Setor tabungan'}</button>
+        </div>`;
+      }).join('') || emptyState('Belum ada target tabungan. Buat target pertamamu!')}</div>
+      ${renderBillsSection()}
+      ${renderDebtsSection()}
+    </div>`;
   },
   dompet() {
     const look = { bank: ['salary', 'navy'], ewallet: ['topup', 'blue'], cash: ['salary', 'fox'] };
@@ -3195,6 +3300,7 @@ const views = {
         ${row('edit-profile', 'user-pen', 'fox', 'Ubah nama profil', `<span class="xs muted truncate" style="max-width:120px">${esc(name)}</span>`)}
         ${row('toggle-balance', 'eye-off', 'navy', 'Sembunyikan saldo', `<span class="tag ${state.hideBalance ? 'tag-ok' : ''}">${state.hideBalance ? 'Aktif' : 'Nonaktif'}</span>`)}
         ${row('export', 'file-spreadsheet', 'blue', 'Ekspor laporan CSV')}
+        ${row('pin-settings', 'lock', 'gold', 'Kunci PIN (App Lock)', `<span class="tag ${hasAppPin() ? 'tag-ok' : ''}">${hasAppPin() ? 'Aktif' : 'Nonaktif'}</span>`)}
         
       </section>
       ${cloudMode === 'cloud' && state.role === 'admin' ? `<section class="card list">${row('open-admin', 'shield-check', 'gold', 'Kelola Pendaftar', state.pendingCount > 0 ? `<span class="tag tag-warn num">${state.pendingCount} pending</span>` : `<span class="tag tag-ok">Admin</span>`)}</section>` : ''}
@@ -4294,7 +4400,14 @@ const actions = {
   nav: id => { state.nav = id; persist(); render(true); scrollTo({ top: 0 }); },
   service: id => serviceMap[id](), quick: openQuick, voice: openVoice, history: () => openInsight('riwayat'), export: openExport,
   close: closePanel, 'open-streak': openStreak, itab: openInsight,
-  'edit-profile': openEditProfile, 'tx-detail': openTxDetail, 'open-admin': openAdminPanel,
+  'edit-profile': openEditProfile, 'tx-detail': openTxDetail, 'open-admin': openAdminPanel, 'pin-settings': openPinSettings,
+  'add-bill': () => openBillModal(),
+  'pay-bill': id => payBill(id),
+  'del-bill': id => deleteBill(id),
+  'add-debt': () => openDebtModal(),
+  'debt-tab': id => { ui.debtTab = id; render(); },
+  'settle-debt': id => settleDebt(id),
+  'del-debt': id => deleteDebt(id),
   'adm-filter': id => { admFilter = id; drawAdminPanel(); },
   'adm-set': async spec => {
     const idx = spec.lastIndexOf(':');
@@ -4862,6 +4975,8 @@ async function bootCloud() {
     if (!Array.isArray(state.transactions)) state.transactions = [];
     if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
     if (!Array.isArray(state.savingsGoals)) state.savingsGoals = [];
+    if (!Array.isArray(state.recurringBills)) state.recurringBills = [];
+    if (!Array.isArray(state.debts)) state.debts = [];
     if ((!state.profileName || state.profileName === 'Pengguna') && cloudUser?.firstName) {
       state.profileName = cloudUser.firstName;
       cloudCall(() => window.RupipoyCloud.saveProfile({ profileName: cloudUser.firstName }));
@@ -4885,6 +5000,306 @@ document.addEventListener('visibilitychange', () => {
     if (typeof TODAY === 'string' && nowIso !== TODAY) location.reload();
   }
 });
+
+
+/* ================= 10. KUNCI PIN 4-6 DIGIT (APP LOCK) ================= */
+const PIN_KEY = 'rupipoy_pin_hash_v1';
+const PIN_LEN_KEY = 'rupipoy_pin_len_v1';
+const hasAppPin = () => { try { return !!localStorage.getItem(PIN_KEY); } catch { return false; } };
+const getAppPinLen = () => { try { return Math.min(6, Math.max(4, +(localStorage.getItem(PIN_LEN_KEY) || 4))); } catch { return 4; } };
+async function hashPin(pin) {
+  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rupipoy_salt_' + pin));
+  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+}
+
+let pinLastHidden = 0;
+function showPinOverlay({ mode = 'unlock', targetLen = getAppPinLen(), onSuccess } = {}) {
+  let ov = $('#pinOverlay');
+  if (!ov) {
+    ov = document.createElement('div');
+    ov.id = 'pinOverlay';
+    ov.className = 'pin-overlay';
+    document.body.appendChild(ov);
+  }
+  let buf = '';
+  let firstPin = '';
+  let step = mode === 'setup' ? 'new' : 'unlock';
+  const len = targetLen;
+
+  const titleText = () => step === 'new' ? `Buat PIN ${len} Digit` : step === 'confirm' ? 'Ulangi PIN Kamu' : 'Masukkan PIN Rupipoy';
+  const subText = () => step === 'new' ? 'Melindungi aplikasi saat dibuka di HP ini' : step === 'confirm' ? 'Pastikan kedua PIN sama persis' : 'Ketuk angka untuk membuka aplikasi';
+
+  const draw = () => {
+    ov.innerHTML = `
+      <img class="pin-fox" src="${ASSETS.head}" alt="Rupipoy">
+      <div class="pin-title">${titleText()}</div>
+      <div class="pin-sub">${subText()}</div>
+      <div class="pin-err" id="pinErr"></div>
+      <div class="pin-dots" id="pinDots">${Array.from({ length: len }, (_, i) => `<i class="pin-dot ${i < buf.length ? 'filled' : ''}"></i>`).join('')}</div>
+      <div class="pin-pad">
+        ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="pin-key" data-pk="${n}">${n}</button>`).join('')}
+        <button type="button" class="pin-key is-ghost" data-pk="cancel">${mode === 'setup' ? 'Batal' : ''}</button>
+        <button type="button" class="pin-key" data-pk="0">0</button>
+        <button type="button" class="pin-key is-ghost" data-pk="del">⌫</button>
+      </div>`;
+    ov.hidden = false;
+    ov.querySelectorAll('[data-pk]').forEach(btn => {
+      btn.onclick = async () => {
+        const k = btn.dataset.pk;
+        if (k === 'cancel') { if (mode === 'setup') ov.hidden = true; return; }
+        if (k === 'del') { buf = buf.slice(0, -1); drawDots(); return; }
+        if (!/^\d$/.test(k) || buf.length >= len) return;
+        buf += k; drawDots();
+        if (buf.length < len) return;
+
+        if (step === 'new') {
+          firstPin = buf; buf = ''; step = 'confirm';
+          setTimeout(draw, 110);
+        } else if (step === 'confirm') {
+          if (buf !== firstPin) {
+            fail('PIN tidak sama, coba ulangi.');
+            buf = ''; firstPin = ''; step = 'new';
+            setTimeout(draw, 420);
+          } else {
+            const h = await hashPin(buf);
+            try { localStorage.setItem(PIN_KEY, h); localStorage.setItem(PIN_LEN_KEY, String(len)); } catch {}
+            ov.hidden = true;
+            toast(`Kunci PIN ${len} digit aktif`);
+            render();
+            onSuccess?.();
+          }
+        } else {
+          const h = await hashPin(buf);
+          let saved = '';
+          try { saved = localStorage.getItem(PIN_KEY) || ''; } catch {}
+          if (h === saved) {
+            ov.hidden = true;
+            onSuccess?.();
+          } else {
+            fail('PIN salah, silakan coba lagi.');
+            buf = ''; setTimeout(drawDots, 320);
+          }
+        }
+      };
+    });
+  };
+  const drawDots = () => {
+    const dots = ov.querySelectorAll('.pin-dot');
+    dots.forEach((d, i) => d.classList.toggle('filled', i < buf.length));
+  };
+  const fail = msg => {
+    const err = $('#pinErr'); if (err) err.textContent = msg;
+    const dots = $('#pinDots'); if (dots) { dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); }
+  };
+  draw();
+}
+
+function openPinSettings() {
+  const active = hasAppPin();
+  openPanel('Kunci PIN (App Lock)', `<div class="stack-sm">
+    <p class="sm muted">${active ? `PIN ${getAppPinLen()} digit sedang <b>aktif</b>. Aplikasi akan terkunci saat dibuka ulang atau ditinggal lebih dari 30 detik.` : 'Tambahkan PIN 4 atau 6 digit agar aplikasi aman saat HP dipinjam teman.'}</p>
+    <div class="flow" style="margin-top:8px">
+      <button type="button" class="btn btn-primary tap" id="pinSet4">${active ? 'Ganti PIN 4 Digit' : 'Aktifkan 4 Digit'}</button>
+      <button type="button" class="btn btn-soft tap" id="pinSet6">${active ? 'Ganti PIN 6 Digit' : 'Aktifkan 6 Digit'}</button>
+    </div>
+    ${active ? `<button type="button" class="btn btn-danger tap" id="pinOffBtn" style="margin-top:6px">Nonaktifkan Kunci PIN</button>` : ''}
+  </div>`);
+  $('#pinSet4').onclick = () => { closePanel(); showPinOverlay({ mode: 'setup', targetLen: 4 }); };
+  $('#pinSet6').onclick = () => { closePanel(); showPinOverlay({ mode: 'setup', targetLen: 6 }); };
+  const offBtn = $('#pinOffBtn');
+  if (offBtn) offBtn.onclick = () => {
+    if (!confirm('Nonaktifkan Kunci PIN?')) return;
+    try { localStorage.removeItem(PIN_KEY); localStorage.removeItem(PIN_LEN_KEY); } catch {}
+    closePanel(); render(); toast('Kunci PIN dinonaktifkan');
+  };
+}
+
+if (hasAppPin()) setTimeout(() => { if (hasAppPin()) showPinOverlay({ mode: 'unlock' }); }, 180);
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'hidden') { pinLastHidden = Date.now(); }
+  else if (hasAppPin() && pinLastHidden && (Date.now() - pinLastHidden > 30000)) {
+    showPinOverlay({ mode: 'unlock' });
+  }
+});
+
+
+/* ================= 11. TAHAP 2: TAGIHAN RUTIN & HUTANG/PIUTANG ================= */
+function billDueInfo(b) {
+  const paid = b.lastPaidMonth === MONTH;
+  if (paid) return { label: 'Lunas ✓', cls: 'tag-ok', paid: true };
+  const todayDay = new Date().getDate();
+  const diff = b.dueDay - todayDay;
+  if (diff < 0) return { label: `Terlambat • Tgl ${b.dueDay}`, cls: 'tag-bad', paid: false };
+  if (diff === 0) return { label: 'Jatuh tempo hari ini!', cls: 'tag-bad', paid: false };
+  if (diff <= 3) return { label: `H-${diff} • Tgl ${b.dueDay}`, cls: 'tag-warn', paid: false };
+  return { label: `Tgl ${b.dueDay}`, cls: '', paid: false };
+}
+
+function renderBillsSection() {
+  const bills = Array.isArray(state.recurringBills) ? state.recurringBills : [];
+  const unpaidCount = bills.filter(b => b.lastPaidMonth !== MONTH).length;
+  return `
+    <div class="row between" style="margin-top:8px">
+      <h2 class="h">Tagihan rutin ${unpaidCount > 0 ? `<span class="tag tag-warn num">${unpaidCount} belum</span>` : ''}</h2>
+      <button class="btn btn-sm btn-soft tap" data-action="add-bill">${icon('plus')} Tagihan</button>
+    </div>
+    <div class="cards">${bills.map(b => {
+      const info = billDueInfo(b);
+      const w = state.wallets.find(x => x.id === b.walletId);
+      return `<div class="card stack-sm bill-card">
+        <div class="row">
+          ${tile('bills', info.paid ? 'mint' : 'rose')}
+          <div class="grow" style="min-width:0">
+            <p style="font-weight:800">${esc(b.name)}</p>
+            <p class="xs muted num">${hidden(b.amount)}${w ? ' • ' + esc(w.name) : ''}</p>
+          </div>
+          <span class="tag ${info.cls}">${info.label}</span>
+        </div>
+        <div class="flow">
+          ${info.paid
+            ? `<button type="button" class="btn btn-sm btn-soft" disabled>Sudah dibayar bulan ini</button>`
+            : `<button type="button" class="btn btn-sm btn-primary tap" data-action="pay-bill" data-id="${esc(b.id)}">Bayar &amp; Catat</button>`}
+          <button type="button" class="btn btn-sm btn-soft tap" data-action="del-bill" data-id="${esc(b.id)}" style="flex:0 0 auto;padding:0 14px">Hapus</button>
+        </div>
+      </div>`;
+    }).join('') || emptyState('Belum ada jadwal tagihan rutin (misal Kost, WiFi, Kuota).')}</div>`;
+}
+
+function openBillModal() {
+  const walletOpts = state.wallets.map(w => `<option value="${esc(w.id)}">${esc(w.name)}</option>`).join('');
+  openPanel('Tambah tagihan rutin', `<form id="billForm" class="stack-sm">
+    <label class="field"><span>Nama tagihan</span><input id="billName" required maxlength="40" placeholder="Contoh: Bayar Kost / Kuota XL"></label>
+    <label class="field"><span>Nominal (Rp)</span><input id="billAmt" type="number" inputmode="numeric" required min="1" placeholder="Contoh: 700000"></label>
+    <label class="field"><span>Jatuh tempo tiap tanggal (1–31)</span><input id="billDay" type="number" inputmode="numeric" required min="1" max="31" value="1"></label>
+    <label class="field"><span>Bayar dari dompet</span><select id="billWallet">${walletOpts}</select></label>
+    <button type="submit" class="btn btn-primary tap" style="margin-top:6px">Simpan tagihan</button>
+  </form>`);
+  $('#billForm').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#billName').value.trim();
+    const amount = Math.round(+$('#billAmt').value || 0);
+    const dueDay = Math.min(31, Math.max(1, Math.round(+$('#billDay').value || 1)));
+    const walletId = $('#billWallet').value || state.wallets[0]?.id;
+    if (!name || amount <= 0 || !walletId) return toast('Lengkapi data tagihan');
+    if (!Array.isArray(state.recurringBills)) state.recurringBills = [];
+    state.recurringBills.push({ id: 'b_' + Date.now(), name, amount, dueDay, walletId, categoryId: 'bills', lastPaidMonth: null });
+    persist(); closePanel(); render(); toast('Tagihan rutin disimpan');
+  };
+}
+
+function payBill(id) {
+  const b = (state.recurringBills || []).find(x => String(x.id) === String(id));
+  if (!b) return;
+  if (!confirm(`Tandai "${b.name}" (${rp(b.amount)}) sebagai lunas & catat pengeluaran?`)) return;
+  b.lastPaidMonth = MONTH;
+  addTx({ type: 'expense', desc: b.name, amount: b.amount, walletId: b.walletId, categoryId: 'bills', source: 'Tagihan Rutin', date: TODAY, time: nowTime() });
+  persist(); render(); toast('Tagihan lunas & tercatat!');
+}
+
+function deleteBill(id) {
+  if (!confirm('Hapus jadwal tagihan rutin ini?')) return;
+  state.recurringBills = (state.recurringBills || []).filter(x => String(x.id) !== String(id));
+  persist(); render(); toast('Tagihan dihapus');
+}
+
+function normalizeWaPhone(raw) {
+  let d = String(raw || '').replace(/\D/g, '');
+  if (!d) return '';
+  if (d.startsWith('0')) d = '62' + d.slice(1);
+  return d;
+}
+
+function renderDebtsSection() {
+  const tab = ui.debtTab === 'hutang' ? 'hutang' : 'piutang';
+  const list = (Array.isArray(state.debts) ? state.debts : []).filter(d => d.kind === tab);
+  const openTotal = sum(list.filter(d => d.status !== 'paid'), d => d.amount);
+  return `
+    <div class="row between" style="margin-top:8px">
+      <h2 class="h">Hutang &amp; piutang</h2>
+      <button class="btn btn-sm btn-soft tap" data-action="add-debt">${icon('plus')} Catat</button>
+    </div>
+    <div class="debt-tabs" role="tablist">
+      <button type="button" data-action="debt-tab" data-id="piutang" aria-pressed="${tab === 'piutang'}">Teman pinjam</button>
+      <button type="button" data-action="debt-tab" data-id="hutang" aria-pressed="${tab === 'hutang'}">Saya pinjam</button>
+    </div>
+    ${openTotal > 0 ? `<p class="xs muted num" style="margin:-4px 2px 0">Total belum lunas: <b>${hidden(openTotal)}</b></p>` : ''}
+    <div class="cards">${list.map(d => {
+      const paid = d.status === 'paid';
+      const waPhone = normalizeWaPhone(d.phone);
+      const dueTxt = d.dueDate ? shortDate(d.dueDate) : '';
+      const waMsg = encodeURIComponent(`Halo ${d.person}, izin mengingatkan secara santai soal catatan ${d.kind === 'piutang' ? 'pinjaman' : 'pembayaran'} sebesar ${rp(d.amount)}${dueTxt ? ' (jatuh tempo ' + dueTxt + ')' : ''}. Terima kasih banyak ya!`);
+      const waHref = waPhone ? `https://wa.me/${waPhone}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
+      return `<div class="card stack-sm debt-card">
+        <div class="row">
+          ${tile(tab === 'piutang' ? 'salary' : 'daily', paid ? 'mint' : (tab === 'piutang' ? 'gold' : 'rose'))}
+          <div class="grow" style="min-width:0">
+            <p style="font-weight:800">${esc(d.person)}</p>
+            <p class="xs muted num">${hidden(d.amount)}${dueTxt ? ' • ' + esc(dueTxt) : ''}${d.note ? ' • ' + esc(d.note) : ''}</p>
+          </div>
+          <span class="tag ${paid ? 'tag-ok' : 'tag-warn'}">${paid ? 'Lunas ✓' : 'Belum'}</span>
+        </div>
+        <div class="pill-row">
+          ${!paid ? `<button type="button" class="btn btn-sm btn-primary tap" data-action="settle-debt" data-id="${esc(d.id)}" style="height:34px">Tandai Lunas</button>` : ''}
+          ${!paid && tab === 'piutang' ? `<a class="wa-btn" href="${waHref}" target="_blank" rel="noopener">Ingatkan WA</a>` : ''}
+          <button type="button" class="btn btn-sm btn-soft tap" data-action="del-debt" data-id="${esc(d.id)}" style="height:34px;padding:0 12px">Hapus</button>
+        </div>
+      </div>`;
+    }).join('') || emptyState(tab === 'piutang' ? 'Belum ada catatan teman yang meminjam uang.' : 'Belum ada catatan hutang.')}</div>`;
+}
+
+function openDebtModal() {
+  openPanel('Catat hutang / piutang', `<form id="debtForm" class="stack-sm">
+    <label class="field"><span>Jenis</span><select id="debtKind"><option value="piutang">Teman pinjam uang saya (Piutang)</option><option value="hutang">Saya pinjam uang teman (Hutang)</option></select></label>
+    <label class="field"><span>Nama orang</span><input id="debtPerson" required maxlength="40" placeholder="Contoh: Budi"></label>
+    <label class="field"><span>Nominal (Rp)</span><input id="debtAmt" type="number" inputmode="numeric" required min="1" placeholder="Contoh: 150000"></label>
+    <label class="field"><span>No. WhatsApp (opsional)</span><input id="debtPhone" type="tel" inputmode="tel" maxlength="20" placeholder="Contoh: 081234567890"></label>
+    <label class="field"><span>Tanggal jatuh tempo (opsional)</span><input id="debtDue" type="date"></label>
+    <label class="field"><span>Catatan singkat (opsional)</span><input id="debtNote" maxlength="60" placeholder="Contoh: Patungan makan / ongkos"></label>
+    <button type="submit" class="btn btn-primary tap" style="margin-top:6px">Simpan catatan</button>
+  </form>`);
+  $('#debtKind').value = ui.debtTab === 'hutang' ? 'hutang' : 'piutang';
+  $('#debtForm').onsubmit = e => {
+    e.preventDefault();
+    const kind = $('#debtKind').value === 'hutang' ? 'hutang' : 'piutang';
+    const person = $('#debtPerson').value.trim();
+    const amount = Math.round(+$('#debtAmt').value || 0);
+    if (!person || amount <= 0) return toast('Isi nama dan nominal yang valid');
+    if (!Array.isArray(state.debts)) state.debts = [];
+    state.debts.push({
+      id: 'd_' + Date.now(), kind, person, amount,
+      phone: $('#debtPhone').value.trim(),
+      dueDate: $('#debtDue').value || '',
+      note: $('#debtNote').value.trim(),
+      status: 'open'
+    });
+    ui.debtTab = kind;
+    persist(); closePanel(); render(); toast('Catatan disimpan');
+  };
+}
+
+function settleDebt(id) {
+  const d = (state.debts || []).find(x => String(x.id) === String(id));
+  if (!d) return;
+  const recordTx = confirm(`Tandai catatan ${d.person} (${rp(d.amount)}) lunas?\nKlik OK untuk ikut mencatat ke saldo ${state.wallets[0]?.name || 'dompet utama'}.`);
+  if (!recordTx) return;
+  d.status = 'paid';
+  if (state.wallets[0]?.id) {
+    addTx({
+      type: d.kind === 'piutang' ? 'income' : 'expense',
+      desc: d.kind === 'piutang' ? `Pelunasan ${d.person}` : `Bayar hutang ${d.person}`,
+      amount: d.amount, walletId: state.wallets[0].id,
+      categoryId: d.kind === 'piutang' ? 'salary' : 'daily',
+      source: 'Hutang/Piutang', date: TODAY, time: nowTime()
+    });
+  }
+  persist(); render(); toast('Ditandai lunas!');
+}
+
+function deleteDebt(id) {
+  if (!confirm('Hapus catatan ini?')) return;
+  state.debts = (state.debts || []).filter(x => String(x.id) !== String(id));
+  persist(); render(); toast('Catatan dihapus');
+}
 
 </script>
 <script>if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
