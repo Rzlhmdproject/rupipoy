@@ -3429,7 +3429,7 @@ function addTx(data) {
     })().catch(err => console.warn('Cloud addTx:', err?.message || err));
   }
   // Urutkan agar transaksi terbaru selalu di atas (berdasarkan tanggal & jam)
-  state.transactions.sort((a, b) => (b.date + ' ' + b.time).localeCompare(a.date + ' ' + a.time) || b.id - a.id);
+  state.transactions.sort((a, b) => (b.date + ' ' + b.time).localeCompare(a.date + ' ' + a.time) || (Number(b.id) - Number(a.id)));
   if (t.date === TODAY && !loggedToday()) {                  // streak naik sekali per hari
     state.lastLogDate = TODAY; state.streakDays += 1; state.totalActiveDays += 1;
     state.streakBest = Math.max(state.streakBest, state.streakDays);
@@ -3791,9 +3791,9 @@ function celebrate(title, amount, sign, sub) {
   const el = $('#celebrate');
   el.classList.remove('is-closing');
   const rain = Array.from({ length: 14 }, (_, i) => `<i class="rain" style="left:${(i * 29 + 5) % 96}%;animation-delay:${(i * 7 % 14) * .17}s;font-style:normal" aria-hidden="true">Rp</i>`).join('');
-  el.innerHTML = `<canvas class="celeb-canvas" id="celebCanvas" aria-hidden="true"></canvas><i class="celeb-ring" aria-hidden="true"></i>${rain}${fox(210, 'cheer')}<span class="celeb-pill">✓ Tersimpan</span><p class="display" style="font-size:24px">${esc(title)}</p><p class="display num" id="celebAmount">${sign}${rp(amount)}</p><p>${esc(sub)}</p><button class="btn btn-accent tap" style="margin-top:24px">Selesai</button>`;
+  el.innerHTML = `<canvas class="celeb-canvas" id="celebCanvas" aria-hidden="true"></canvas><i class="celeb-ring" aria-hidden="true"></i>${rain}${fox(210, 'cheer')}<span class="celeb-pill">✓ Tersimpan</span><p class="display" style="font-size:24px">${esc(title)}</p><p class="display num" id="celebAmount">${state.hideBalance ? 'Rp ••••••' : `${sign}${rp(amount)}`}</p><p>${esc(sub)}</p><button class="btn btn-accent tap" style="margin-top:24px">Selesai</button>`;
   el.hidden = false; el.querySelector('button').focus();
-  animateAmount($('#celebAmount'), Math.max(0, Math.round(+amount || 0)), sign);
+  if (!state.hideBalance) animateAmount($('#celebAmount'), Math.max(0, Math.round(+amount || 0)), sign);
   launchConfetti($('#celebCanvas'));
 }
 
@@ -3914,7 +3914,7 @@ function drawList() {
 /* --- Voucher & Streak --- */
 function openVoucher() {
   const v = vouchers(), saved = sum(v, t => t.voucherSaved), paid = sum(v, t => t.amount), cut = pct(saved, saved + paid);
-  openPanel('Hemat voucher', `<div class="stack"><section class="suit row" style="padding:22px"><div class="grow"><p class="sm" style="color:var(--peach)">Hemat dari ${v.length} voucher</p><p class="display num" style="font-size:32px">${rp(saved)}</p><p class="xs num">${rp(saved + paid)} jadi ${rp(paid)}</p></div>${fox(92)}</section>
+  openPanel('Hemat voucher', `<div class="stack"><section class="suit row" style="padding:22px"><div class="grow"><p class="sm" style="color:var(--peach)">Hemat dari ${v.length} voucher</p><p class="display num" style="font-size:32px">${hidden(saved)}</p><p class="xs num">${state.hideBalance ? '•••• jadi ••••' : `${rp(saved + paid)} jadi ${rp(paid)}`}</p></div>${fox(92)}</section>
     <div class="card stack-sm"><h2 class="h">Harga asli terpotong ${cut}%</h2>${bar(cut, 'var(--success)')}</div>
     <div class="card list">${v.map(t => txRow(t)).join('') || emptyState('Belum ada voucher. Scan struk berdiskon untuk mulai menghitung.')}</div></div>`, { tall: true });
 }
@@ -4094,7 +4094,7 @@ function openQuick(spec) {
     openPanel('Tambah budget', `<form id="quickForm" class="stack" novalidate>
       <label><span class="label">Pilih kategori</span>
         <select class="field" name="catMode" id="budgetCatMode">
-          ${avail.map(c => `<option value="${c.id}">${c.name}</option>`).join('')}
+          ${avail.map(c => `<option value="${esc(c.id)}">${esc(c.name)}</option>`).join('')}
           <option value="__custom__" ${hasPreset ? '' : 'selected'}>+ Tulis kategori sendiri...</option>
         </select>
       </label>
@@ -4842,13 +4842,13 @@ const actions = {
   'delete-tx': id => { if (confirm('Hapus transaksi ini? Saldo akan dikembalikan.') && deleteTxById(id)) { drawList(); render(); toast('Transaksi dihapus'); } },
   'delete-tx-detail': id => { if (confirm('Hapus transaksi ini? Saldo akan dikembalikan.') && deleteTxById(id)) { closePanel(); render(); toast('Transaksi dihapus'); } },
   'delete-budget': id => { if (!confirm('Hapus batas anggaran ini?')) return; delete state.budgets[id]; cloudCall(() => window.RupipoyCloud.deleteBudget(id)); persist(); closePanel(); render(); toast('Budget dihapus'); },
-  'delete-goal': id => { if (!confirm('Hapus target tabungan ini?')) return; state.savingsGoals = state.savingsGoals.filter(g => g.id !== id); cloudCall(() => window.RupipoyCloud.deleteGoal(id)); persist(); closePanel(); render(); toast('Target dihapus'); },
+  'delete-goal': id => { if (!confirm('Hapus target tabungan ini?')) return; state.savingsGoals = state.savingsGoals.filter(g => String(g.id) !== String(id)); cloudCall(() => window.RupipoyCloud.deleteGoal(id)); persist(); closePanel(); render(); toast('Target dihapus'); },
   'delete-wallet': id => {
     if (state.wallets.length <= 1) return toast('Minimal harus ada 1 dompet');
     const used = state.transactions.some(t => t.walletId === id || t.fromId === id);
     if (used) return toast('Dompet masih dipakai di riwayat transaksi');
     if (!confirm('Hapus dompet ini?')) return;
-    state.wallets = state.wallets.filter(w => w.id !== id); cloudCall(() => window.RupipoyCloud.deleteWallet(id));
+    state.wallets = state.wallets.filter(w => String(w.id) !== String(id)); cloudCall(() => window.RupipoyCloud.deleteWallet(id));
     persist(); closePanel(); render(); toast('Dompet dihapus');
   },
   copy: () => { const t = $('#csvText'); const manual = () => { t.select(); toast('Teks terpilih, salin manual'); }; navigator.clipboard ? navigator.clipboard.writeText(t.value).then(() => toast('CSV disalin'), manual) : manual(); },
