@@ -5138,9 +5138,38 @@ function showPinOverlay({ mode = 'unlock', targetLen = getAppPinLen(), onSuccess
       return;
     }
     if (k === 'forgot') {
-      if (confirm('Lupa PIN? Kunci PIN lokal di HP ini akan dihapus dan data akunmu tetap aman. Lanjutkan?')) {
-        try { localStorage.removeItem(PIN_KEY); localStorage.removeItem(PIN_LEN_KEY); } catch {}
-        cleanup(); render(); toast('Kunci PIN direset');
+      if (cloudMode === 'cloud' && window.Clerk && navigator.onLine) {
+        if (!confirm('Untuk mereset PIN dengan aman, kamu akan keluar dari akun dan harus login ulang (via Email/Password atau Google). Data cloud tetap aman. Lanjutkan?')) return;
+        busy = true;
+        try {
+          localStorage.removeItem(PIN_KEY);
+          localStorage.removeItem(PIN_LEN_KEY);
+          localStorage.removeItem(STORE_KEY);
+        } catch {}
+        try {
+          await window.Clerk.signOut({ redirectUrl: location.origin + '/' });
+        } catch {
+          location.href = location.origin + '/';
+        }
+        return;
+      }
+      if (!navigator.onLine) {
+        showErr('Reset PIN butuh koneksi internet untuk verifikasi login ulang.');
+        return;
+      }
+      // Pure local/offline mode without cloud auth: require explicit confirmation phrase to wipe local cache & reset PIN
+      const typed = prompt('Mode lokal: ketik RESET untuk menghapus PIN dan data lokal di perangkat ini.');
+      if (typed && typed.trim().toUpperCase() === 'RESET') {
+        try {
+          localStorage.removeItem(PIN_KEY);
+          localStorage.removeItem(PIN_LEN_KEY);
+          localStorage.removeItem(STORE_KEY);
+          localStorage.removeItem(SYNC_Q_KEY);
+        } catch {}
+        state = defaultState();
+        cleanup(); render(); toast('PIN & data lokal telah direset');
+      } else if (typed !== null) {
+        showErr('Teks konfirmasi salah. Reset dibatalkan.');
       }
       return;
     }
