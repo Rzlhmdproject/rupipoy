@@ -4,7 +4,7 @@
   "version": "1.0.0",
   "type": "module",
   "scripts": {
-    "dev": "wrangler pages dev public --r2=RECEIPTS_BUCKET",
+    "dev": "wrangler pages dev public",
     "deploy": "wrangler pages deploy public"
   },
   "dependencies": {

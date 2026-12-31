@@ -1,4 +1,4 @@
-/* Rupipoy Cloud Sync Adapter — Clerk Auth + Neon PostgreSQL + Cloudflare R2
+/* Rupipoy Cloud Sync Adapter — Clerk Auth + Neon PostgreSQL + Cloudinary
  * Muat script ini di index.html setelah deploy ke Cloudflare Pages.
  * Jika dijalankan secara lokal (file://), aplikasi tetap memakai localStorage.
  */
@@ -16,7 +16,9 @@ window.RupipoyCloud = (() => {
     }
     const res = await fetch(path, { ...opts, headers });
     if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
-    return res.json();
+    if (res.status === 204 || res.headers.get('content-length') === '0') return {};
+    const ct = res.headers.get('content-type') || '';
+    return ct.includes('application/json') ? res.json() : {};
   }
 
   async function init() {

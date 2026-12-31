@@ -1,10 +1,7 @@
 import type { Env } from '../_middleware';
+import { sha1Hex } from '../_cloudinary';
 
-async function sha1Hex(input: string): Promise<string> {
-  const data = new TextEncoder().encode(input);
-  const hash = await crypto.subtle.digest('SHA-1', data);
-  return [...new Uint8Array(hash)].map(b => b.toString(16).padStart(2, '0')).join('');
-}
+const ALLOWED_MIME = new Set(['image/jpeg', 'image/png', 'image/webp']);
 
 export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async ({ env, data, request }) => {
   const cloud = env.CLOUDINARY_CLOUD_NAME;
@@ -19,11 +16,11 @@ export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async 
   if (!(file instanceof File)) {
     return Response.json({ error: 'File gambar struk tidak ditemukan.' }, { status: 400 });
   }
-  if (!file.type.startsWith('image/')) {
-    return Response.json({ error: 'Hanya file gambar yang diizinkan.' }, { status: 400 });
+  if (!ALLOWED_MIME.has(file.type)) {
+    return Response.json({ error: 'Hanya gambar JPG, PNG, atau WebP yang diizinkan.' }, { status: 400 });
   }
-  if (file.size > 5 * 1024 * 1024) {
-    return Response.json({ error: 'Ukuran gambar maksimal 5 MB.' }, { status: 400 });
+  if (file.size <= 0 || file.size > 5 * 1024 * 1024) {
+    return Response.json({ error: 'Ukuran gambar harus di antara 1 byte hingga 5 MB.' }, { status: 400 });
   }
 
   const timestamp = String(Math.floor(Date.now() / 1000));
@@ -44,9 +41,10 @@ export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async 
     method: 'POST',
     body: up
   });
-  const json = await res.json<any>();
+  const json = await res.json<any>().catch(() => ({}));
   if (!res.ok || !json?.public_id) {
-    return Response.json({ error: json?.error?.message || 'Upload ke Cloudinary gagal.' }, { status: 502 });
+    console.error('Cloudinary upload failed:', json?.error?.message || res.status);
+    return Response.json({ error: 'Upload struk gagal. Coba lagi.' }, { status: 502 });
   }
 
   return Response.json({

@@ -1,10 +1,10 @@
 import { neon } from '@neondatabase/serverless';
 import type { Env } from '../_middleware';
-import { getClerkEmail, isAdminEmail } from '../_auth';
+import { getVerifiedClerkEmail, isAdminIdentity } from '../_auth';
 
 async function requireAdmin(env: Env, userId: string): Promise<boolean> {
-  const email = await getClerkEmail(env, userId);
-  return isAdminEmail(email);
+  const email = await getVerifiedClerkEmail(env, userId);
+  return isAdminIdentity(env, userId, email);
 }
 
 export const onRequestGet: PagesFunction<Env, any, { userId: string }> = async ({ env, data }) => {
@@ -25,8 +25,9 @@ export const onRequestPut: PagesFunction<Env, any, { userId: string }> = async (
   if (!(await requireAdmin(env, data.userId))) {
     return Response.json({ error: 'Forbidden: khusus admin.' }, { status: 403 });
   }
-  const b = await request.json<{ userId: string; status: 'pending' | 'approved' | 'rejected' }>();
-  if (!b.userId || !['pending', 'approved', 'rejected'].includes(b.status)) {
+  let b: any;
+  try { b = await request.json(); } catch { return Response.json({ error: 'JSON tidak valid.' }, { status: 400 }); }
+  if (!b?.userId || typeof b.userId !== 'string' || !['pending', 'approved', 'rejected'].includes(b.status)) {
     return Response.json({ error: 'Parameter tidak valid.' }, { status: 400 });
   }
   const sql = neon(env.DATABASE_URL);

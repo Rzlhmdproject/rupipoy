@@ -575,7 +575,7 @@ body {
   border: 1px solid var(--line);
   background: var(--surface);
   font-weight: 600;
-  font-size: 14px;
+  font-size:16px;
   line-height: 44px;
   min-width: 0;
 }
@@ -1045,7 +1045,7 @@ body {
 .vs-input-box input {
   flex: 1;
   min-width: 0;
-  font-size: 15px;
+  font-size:16px;
   font-weight: 600;
   color: var(--ink);
   outline: none;
@@ -1124,7 +1124,7 @@ body {
 .vs-name-row input {
   flex: 1;
   min-width: 0;
-  font-size: 14.5px;
+  font-size:16px;
   font-weight: 700;
   color: var(--ink);
   outline: none;
@@ -1475,7 +1475,7 @@ body {
 .tr-meta-row small { font-size: 10.5px; font-weight: 700; color: var(--muted); }
 .tr-meta-row input {
   width: 100%;
-  font-size: 14px;
+  font-size:16px;
   font-weight: 700;
   color: var(--ink);
   outline: none;
@@ -2144,7 +2144,7 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
   border-radius: 12px;
   border: 1px solid #DFD7CE;
   background: #FAF8F5;
-  font-size: 13px;
+  font-size:16px;
   font-weight: 600;
   color: var(--ink);
   outline: none;
@@ -2376,7 +2376,77 @@ const brandIcon = name => `<svg viewBox="0 0 24 24" fill="none" stroke="currentC
 const tile = (name, tone) => `<span class="tile t-${tone}">${brandIcon(name)}</span>`;
 
 </script>
-  <script src="cloud-sync.js"></script>
+  <script>
+/* Rupipoy Cloud Sync Adapter — Clerk Auth + Neon PostgreSQL + Cloudinary
+ * Muat script ini di index.html setelah deploy ke Cloudflare Pages.
+ * Jika dijalankan secara lokal (file://), aplikasi tetap memakai localStorage.
+ */
+window.RupipoyCloud = (() => {
+  let clerk = null;
+  let tokenGetter = async () => '';
+
+  async function api(path, opts = {}) {
+    const token = await tokenGetter();
+    const headers = { ...(opts.headers || {}) };
+    if (token) headers.Authorization = `Bearer ${token}`;
+    if (opts.body && !(opts.body instanceof FormData)) {
+      headers['Content-Type'] = 'application/json';
+      opts.body = JSON.stringify(opts.body);
+    }
+    const res = await fetch(path, { ...opts, headers });
+    if (!res.ok) throw new Error((await res.json().catch(() => ({}))).error || `HTTP ${res.status}`);
+    if (res.status === 204 || res.headers.get('content-length') === '0') return {};
+    const ct = res.headers.get('content-type') || '';
+    return ct.includes('application/json') ? res.json() : {};
+  }
+
+  async function init() {
+    if (location.protocol === 'file:') return { mode: 'local' };
+    const cfg = await fetch('/api/config').then(r => r.json()).catch(() => ({}));
+    if (!cfg.clerkPublishableKey || !window.Clerk) return { mode: 'local' };
+    clerk = window.Clerk;
+    await clerk.load({ publishableKey: cfg.clerkPublishableKey });
+    if (!clerk.user) {
+      return { mode: 'signed-out', signIn: () => clerk.openSignIn() };
+    }
+    tokenGetter = () => clerk.session.getToken();
+    const remoteState = await api('/api/state');
+    return {
+      mode: 'cloud',
+      user: clerk.user,
+      state: remoteState,
+      signOut: () => clerk.signOut()
+    };
+  }
+
+  return {
+    init,
+    setTokenGetter: fn => { tokenGetter = fn; },
+    loadState: () => api('/api/state'),
+    saveOrderNote: orderNote => api('/api/order-note', { method: 'PUT', body: { orderNote } }),
+    adminListUsers: () => api('/api/admin'),
+    adminSetStatus: (userId, status) => api('/api/admin', { method: 'PUT', body: { userId, status } }),
+    saveProfile: body => api('/api/profile', { method: 'PUT', body }),
+    addTransaction: body => api('/api/transactions', { method: 'POST', body }),
+    deleteTransaction: id => api(`/api/transactions?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    addWallet: body => api('/api/wallets', { method: 'POST', body }),
+    updateWallet: body => api('/api/wallets', { method: 'PUT', body }),
+    deleteWallet: id => api(`/api/wallets?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    saveBudget: body => api('/api/budgets', { method: 'PUT', body }),
+    deleteBudget: categoryId => api(`/api/budgets?categoryId=${encodeURIComponent(categoryId)}`, { method: 'DELETE' }),
+    addGoal: body => api('/api/goals', { method: 'POST', body }),
+    updateGoal: body => api('/api/goals', { method: 'PUT', body }),
+    deleteGoal: id => api(`/api/goals?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    async uploadReceipt(dataUrl) {
+      const blob = await (await fetch(dataUrl)).blob();
+      const form = new FormData();
+      form.append('file', blob, 'struk.jpg');
+      return api('/api/upload-receipt', { method: 'POST', body: form });
+    }
+  };
+})();
+
+</script>
   <script>
 /* ================= 1. KONSTANTA ================= */
 const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
@@ -2453,7 +2523,7 @@ const category = id => {
   const found = CATEGORIES.find(c => c.id === id);
   if (found) return found;
   const label = String(id || 'Lainnya').replace(/^custom:/i, '').replace(/[_-]+/g, ' ').trim() || 'Lainnya';
-  const pretty = label.replace(/\w/g, ch => ch.toUpperCase());
+  const pretty = label.replace(/\b\w/g, ch => ch.toUpperCase());
   const hash = [...pretty].reduce((h, c) => h + c.charCodeAt(0), 0);
   const tones = ['plum', 'blue', 'navy', 'gold', 'fox'];
   return {
@@ -2520,7 +2590,7 @@ function addTx(data) {
   return t;
 }
 function deleteTxById(id) {
-  const i = state.transactions.findIndex(t => t.id === +id);
+  const i = state.transactions.findIndex(t => String(t.id) === String(id));
   if (i < 0) return null;
   const [removed] = state.transactions.splice(i, 1);
   applyBalance(removed, -1);
@@ -2528,6 +2598,7 @@ function deleteTxById(id) {
   if (removed.type === 'saving' && removed.goalId) {
     const goal = state.savingsGoals.find(g => g.id === removed.goalId);
     if (goal) goal.saved = Math.max(0, goal.saved - removed.amount);
+      cloudCall(() => window.RupipoyCloud.updateGoal({ id: goal.id, saved: goal.saved }));
   }
   if (cloudOk()) cloudCall(() => window.RupipoyCloud.deleteTransaction(removed.id));
   persist();
@@ -2644,7 +2715,7 @@ const views = {
       <div class="row between"><h2 class="h">Budget bulanan</h2><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="addbudget">${icon('plus')} Budget</button></div>
       <div class="cards">${budgetEntries.map(([id, lim]) => {
         const c = category(id), v = cs[id] || 0, over = v > lim;
-        return `<div class="card stack-sm"><div class="row">${tile(c.icon || c.id, c.tone)}<div class="grow"><p style="font-weight:700">${c.name}</p><p class="xs muted num">Batas ${hidden(lim)}</p></div><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="editbudget:${id}">Ubah</button></div>${bar(pct(v, lim), over ? 'var(--danger)' : c.color)}<p class="xs num ${over ? 'neg' : 'muted'}">${state.hideBalance ? `${pct(v, lim)}% terpakai` : (over ? `Lewat ${rp(v - lim)}` : `${rp(lim - v)} tersisa (${pct(v, lim)}% terpakai)`)}</p></div>`;
+        return `<div class="card stack-sm"><div class="row">${tile(c.icon || c.id, c.tone)}<div class="grow"><p style="font-weight:700">${esc(c.name)}</p><p class="xs muted num">Batas ${hidden(lim)}</p></div><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="editbudget:${esc(id)}">Ubah</button></div>${bar(pct(v, lim), over ? 'var(--danger)' : c.color)}<p class="xs num ${over ? 'neg' : 'muted'}">${state.hideBalance ? `${pct(v, lim)}% terpakai` : (over ? `Lewat ${rp(v - lim)}` : `${rp(lim - v)} tersisa (${pct(v, lim)}% terpakai)`)}</p></div>`;
       }).join('') || emptyState('Belum ada budget. Tekan tombol + Budget untuk menambahkan.')}</div>
       <div class="row between"><h2 class="h">Target tabungan</h2><button class="btn btn-sm btn-primary tap" data-action="quick" data-id="addgoal">${icon('plus')} Target baru</button></div>
       <div class="cards">${state.savingsGoals.map(g => {
@@ -2674,7 +2745,7 @@ const views = {
       </section>
       ${cloudMode === 'cloud' && state.role === 'admin' ? `<section class="card list">${row('open-admin', 'shield-check', 'gold', 'Kelola Pendaftar', state.pendingCount > 0 ? `<span class="tag tag-warn num">${state.pendingCount} pending</span>` : `<span class="tag tag-ok">Admin</span>`)}</section>` : ''}
       ${cloudMode === 'cloud' ? `<section class="card list">${row('cloud-signout', 'log-out', 'rose', 'Keluar akun', `<span class="tag tag-ok">Cloud</span>`)}</section>` : ''}
-      <p class="xs muted" style="text-align:center">${cloudMode === 'cloud' ? 'Tersinkron ke Neon PostgreSQL &amp; Cloudflare R2.' : 'Mode lokal — data tersimpan di perangkat ini.'}</p></div>`;
+      <p class="xs muted" style="text-align:center">${cloudMode === 'cloud' ? 'Tersinkron ke Neon PostgreSQL &amp; Cloudinary.' : 'Mode lokal — data tersimpan di perangkat ini.'}</p></div>`;
   }
 };
 const emptyState = text => `<div class="empty">${fox(88)}<p class="sm muted">${text}</p></div>`;
@@ -2879,14 +2950,14 @@ function drawStats() {
     <div class="card"><p class="sm muted">Sisa uang bulan ini</p><p class="display num ${sisa < 0 ? 'neg' : ''}" style="font-size:30px">${hidden(sisa)}</p><div style="margin:10px 0 6px">${bar(pct(exp, inc), sisa < 0 ? 'var(--danger)' : undefined)}</div><p class="xs muted num">${inc > 0 ? `${pct(exp, inc)}% dari pemasukan ${hidden(inc)} sudah terpakai` : 'Belum ada pemasukan bulan ini'}</p></div>
     <div class="card"><p class="sm muted" style="margin-bottom:8px">Akumulasi pengeluaran</p><div style="height:170px;position:relative"><canvas id="chart"></canvas></div></div>
     <div class="flow"><div class="card"><p class="xs muted">Rata-rata per hari</p><p class="display num" style="font-size:19px">${hidden(exp / day)}</p></div><div class="card"><p class="xs muted">Hari terboros${top ? `, ${top[0]} ${MONTH_SHORT}` : ''}</p><p class="display num" style="font-size:19px">${hidden(top?.[1] || 0)}</p></div></div>
-    ${vSaved > 0 ? `<button class="card row between tap" style="width:100%" data-action="service" data-id="voucher"><span class="row" style="gap:10px">${tile('ticket', 'rose')}<span style="text-align:left"><b style="display:block">Hemat voucher ${MONTH_SHORT}</b><span class="xs muted">Lihat rincian diskon</span></span></span><b class="pos num">${rp(vSaved)}</b></button>` : ''}
-    <div class="card stack-sm"><h2 class="h">Ke mana uangnya pergi</h2>${Object.entries(byCategory()).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<div class="stack-sm" style="gap:4px"><div class="row between sm"><b>${category(id).name}</b><span class="num">${hidden(v)} (${pct(v, exp)}%)</span></div>${bar(pct(v, exp), category(id).color)}</div>`).join('') || '<p class="sm muted">Belum ada pengeluaran.</p>'}</div>
+    ${vSaved > 0 ? `<button class="card row between tap" style="width:100%" data-action="service" data-id="voucher"><span class="row" style="gap:10px">${tile('ticket', 'rose')}<span style="text-align:left"><b style="display:block">Hemat voucher ${MONTH_SHORT}</b><span class="xs muted">Lihat rincian diskon</span></span></span><b class="pos num">${hidden(vSaved)}</b></button>` : ''}
+    <div class="card stack-sm"><h2 class="h">Ke mana uangnya pergi</h2>${Object.entries(byCategory()).sort((a, b) => b[1] - a[1]).map(([id, v]) => `<div class="stack-sm" style="gap:4px"><div class="row between sm"><b>${esc(category(id).name)}</b><span class="num">${hidden(v)} (${pct(v, exp)}%)</span></div>${bar(pct(v, exp), category(id).color)}</div>`).join('') || '<p class="sm muted">Belum ada pengeluaran.</p>'}</div>
     <button class="btn btn-soft tap" data-action="export">Ekspor laporan CSV</button>`;
   chart?.destroy(); chart = null;
   if (window.Chart) {
     let acc = 0; const days = Array.from({ length: day }, (_, i) => i + 1);
     chart = new Chart($('#chart'), { type: 'line', data: { labels: days, datasets: [{ label: 'Total', data: days.map(d => acc += daily[d] || 0), borderColor: '#27324F', backgroundColor: 'rgba(239,125,34,.16)', borderWidth: 2.5, fill: true, tension: .25, pointRadius: 0, pointHitRadius: 12 }] },
-      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => `${i[0].label} ${MONTH_SHORT}`, label: i => rp(i.raw) } } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 6 } }, y: { beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 4, callback: v => v >= 1e6 ? `${(v / 1e6).toFixed(1)}jt` : `${Math.round(v / 1000)}rb` } } } } });
+      options: { maintainAspectRatio: false, plugins: { legend: { display: false }, tooltip: { callbacks: { title: i => `${i[0].label} ${MONTH_SHORT}`, label: i => (state.hideBalance ? 'Rp ••••••' : rp(i.raw)) } } }, scales: { x: { grid: { display: false }, ticks: { maxTicksLimit: 6 } }, y: { beginAtZero: true, border: { display: false }, ticks: { maxTicksLimit: 4, callback: v => v >= 1e6 ? `${(v / 1e6).toFixed(1)}jt` : `${Math.round(v / 1000)}rb` } } } } });
   }
 }
 function drawHistory() {
@@ -3067,7 +3138,7 @@ function openQuick(spec) {
     openPanel(`Setor ke ${goal.name}`, `<form id="quickForm" class="stack" novalidate>
       <label><span class="label">Ambil dari dompet</span><select class="field" name="fromWallet">${walletOptions(state.wallets[0].id)}</select></label>
       <label><span class="label">Nominal setor (Rp)</span><input class="field num" name="amt" type="number" inputmode="numeric" min="0" value="50000"></label>
-      <p class="xs muted num">Terkumpul ${rp(goal.saved)} dari ${rp(goal.target)}</p>
+      <p class="xs muted num">Terkumpul ${hidden(goal.saved)} dari ${hidden(goal.target)}</p>
       <p class="sm neg" id="formError" role="alert"></p></form>`,
       { foot: `<button class="btn btn-primary btn-wide tap" form="quickForm">Setor tabungan</button>` });
     $('#quickForm').onsubmit = e => {
@@ -3075,6 +3146,7 @@ function openQuick(spec) {
       const f = e.target, amt = Math.round(+f.elements.amt.value || 0), wId = f.elements.fromWallet.value;
       if (amt <= 0) { $('#formError').textContent = 'Masukkan nominal lebih dari 0.'; return; }
       goal.saved += amt;
+        cloudCall(() => window.RupipoyCloud.updateGoal({ id: goal.id, saved: goal.saved }));
       addTx({ type: 'saving', desc: `Tabungan ${goal.name}`, amount: amt, walletId: wId, categoryId: 'saving', goalId: goal.id });
       closePanel(true); render();
       celebrate(goal.saved >= goal.target ? 'Target tercapai!' : 'Tabungan bertambah', amt, '+', goal.name);
@@ -3439,7 +3511,7 @@ function openScan() {
         <label class="sc-side-btn tap" aria-label="Pilih dari galeri">
           <span class="box">${icon('image')}</span>
           <span>Galeri</span>
-          <input id="file" type="file" accept="image/*" capture="environment" hidden>
+          <input id="file" type="file" accept="image/*" hidden>
         </label>
       </div>
 
@@ -3861,7 +3933,7 @@ document.addEventListener('keydown', e => {
 $('#today').textContent = fmtDate(TODAY, { weekday: 'long', day: 'numeric', month: 'long' });
 render(true);
 
-/* ================= 9. CLOUD BOOT (Clerk + Neon + R2) ================= */
+/* ================= 9. CLOUD BOOT (Clerk + Neon + Cloudinary) ================= */
 function showApprovalGate(info) {
   const gate = $('#authGate'); if (!gate) return;
   const rejected = info.accessStatus === 'rejected';
@@ -4051,7 +4123,11 @@ async function bootCloud() {
       return;
     }
     const gate = $('#authGate'); if (gate) gate.hidden = true;
-    state = { ...state, ...remoteState };
+    state = { ...defaultState(), ...remoteState };
+    if (!Array.isArray(state.wallets) || !state.wallets.length) state.wallets = defaultState().wallets;
+    if (!Array.isArray(state.transactions)) state.transactions = [];
+    if (!state.budgets || typeof state.budgets !== 'object') state.budgets = {};
+    if (!Array.isArray(state.savingsGoals)) state.savingsGoals = [];
     if ((!state.profileName || state.profileName === 'Pengguna') && cloudUser?.firstName) {
       state.profileName = cloudUser.firstName;
       cloudCall(() => window.RupipoyCloud.saveProfile({ profileName: cloudUser.firstName }));
@@ -4070,7 +4146,7 @@ async function bootCloud() {
 bootCloud();
 
 </script>
-<script>if('serviceWorker' in navigator && location.protocol==='https:')navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
+<script>if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>
 <script>document.querySelectorAll('[data-mascot]').forEach(i => i.src = ASSETS.head);</script>
 </body>
 </html>

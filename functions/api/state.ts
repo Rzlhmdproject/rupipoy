@@ -1,38 +1,41 @@
 import { neon } from '@neondatabase/serverless';
 import type { Env } from '../_middleware';
-import { getClerkEmail, isAdminEmail } from '../_auth';
+import { getVerifiedClerkEmail, isAdminIdentity } from '../_auth';
 
 export const onRequestGet: PagesFunction<Env, any, { userId: string }> = async ({ env, data }) => {
   const sql = neon(env.DATABASE_URL);
   const userId = data.userId;
 
-  const email = await getClerkEmail(env, userId);
-  const adminFlag = isAdminEmail(email);
+  const email = await getVerifiedClerkEmail(env, userId);
+  const adminFlag = isAdminIdentity(env, userId, email);
 
   const existing = await sql`SELECT * FROM profiles WHERE user_id = ${userId}`;
   if (!existing.length) {
-    await sql`
-      INSERT INTO profiles (user_id, email, display_name, role, status)
-      VALUES (${userId}, ${email || null}, 'Pengguna', ${adminFlag ? 'admin' : 'user'}, ${adminFlag ? 'approved' : 'pending'})
-      ON CONFLICT DO NOTHING
-    `;
-    await sql`INSERT INTO wallets (id, user_id, name, balance) VALUES
-      ('bank', ${userId}, 'Rekening Utama', 0),
-      ('ewallet', ${userId}, 'E-Wallet', 0),
-      ('cash', ${userId}, 'Dompet Tunai', 0)
-      ON CONFLICT DO NOTHING`;
-  } else if (adminFlag && (existing[0].role !== 'admin' || existing[0].status !== 'approved' || existing[0].email !== email)) {
-    await sql`UPDATE profiles SET role = 'admin', status = 'approved', email = ${email} WHERE user_id = ${userId}`;
+    await sql.transaction([
+      sql`
+        INSERT INTO profiles (user_id, email, display_name, role, status)
+        VALUES (${userId}, ${email || null}, 'Pengguna', ${adminFlag ? 'admin' : 'user'}, ${adminFlag ? 'approved' : 'pending'})
+        ON CONFLICT DO NOTHING
+      `,
+      sql`
+        INSERT INTO wallets (id, user_id, name, balance) VALUES
+          ('bank', ${userId}, 'Rekening Utama', 0),
+          ('ewallet', ${userId}, 'E-Wallet', 0),
+          ('cash', ${userId}, 'Dompet Tunai', 0)
+        ON CONFLICT DO NOTHING
+      `,
+    ]);
+  } else if (adminFlag && (existing[0].role !== 'admin' || existing[0].status !== 'approved' || (email && existing[0].email !== email))) {
+    await sql`UPDATE profiles SET role = 'admin', status = 'approved', email = ${email || existing[0].email} WHERE user_id = ${userId}`;
   } else if (email && !existing[0].email) {
     await sql`UPDATE profiles SET email = ${email} WHERE user_id = ${userId}`;
   }
 
   const profiles = await sql`SELECT * FROM profiles WHERE user_id = ${userId}`;
   const p = profiles[0];
-  const role = adminFlag ? 'admin' : (p.role || 'user');
+  const role = adminFlag ? 'admin' : 'user';
   const accessStatus = adminFlag ? 'approved' : (p.status || 'pending');
 
-  // Jika belum disetujui admin, kembalikan status tunggu saja (data terkunci di backend)
   if (accessStatus !== 'approved') {
     return Response.json({
       accessStatus,
