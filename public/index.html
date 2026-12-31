@@ -2222,6 +2222,153 @@ button, a, input, select, textarea, .tap, .nav, .service, .chip, .pick, .vs-wall
   border-radius: 10px;
 }
 .tag-bad { background: var(--danger-bg); color: var(--danger); }
+
+/* === Super App In-App Clerk Auth Bottom Sheet === */
+.auth-sheet-back {
+  position: fixed;
+  inset: 0;
+  z-index: 9999;
+  background: rgba(15, 23, 42, .52);
+  backdrop-filter: blur(8px);
+  -webkit-backdrop-filter: blur(8px);
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  padding: 0;
+  animation: authFadeIn 180ms ease both;
+}
+.auth-sheet-back[hidden] { display: none; }
+@keyframes authFadeIn { from { opacity: 0; } to { opacity: 1; } }
+@keyframes authSlideUp { from { transform: translateY(36px); opacity: .7; } to { transform: translateY(0); opacity: 1; } }
+
+.auth-sheet {
+  width: 100%;
+  max-width: 440px;
+  background: #FBF8F4;
+  border-radius: 28px 28px 0 0;
+  padding: 12px 20px calc(24px + env(safe-area-inset-bottom, 0px));
+  box-shadow: 0 -16px 40px -12px rgba(15, 23, 42, .35);
+  border-top: 1px solid rgba(255, 255, 255, .8);
+  animation: authSlideUp 260ms cubic-bezier(.22, 1, .36, 1) both;
+  max-height: 92dvh;
+  overflow-y: auto;
+  color: var(--navy-900);
+}
+@media (min-width: 640px) {
+  .auth-sheet-back { align-items: center; padding: 20px; }
+  .auth-sheet { border-radius: 28px; }
+}
+.auth-handle {
+  width: 42px; height: 4px; border-radius: 99px;
+  background: #D8CFC5; margin: 0 auto 14px;
+}
+.auth-sheet-head {
+  display: flex; align-items: center; justify-content: space-between;
+  margin-bottom: 14px;
+}
+.auth-sheet-title {
+  display: flex; align-items: center; gap: 10px;
+  font: 800 18px/1.2 var(--font-display); color: var(--navy-900);
+}
+.auth-sheet-title img {
+  width: 34px; height: 34px; border-radius: 50%;
+  object-fit: cover; border: 1.5px solid #D5B89A;
+}
+.auth-close {
+  width: 36px; height: 36px; border-radius: 50%;
+  border: 1px solid #E5DDD4; background: #FFF;
+  color: var(--navy-900); font-size: 18px; line-height: 1;
+  display: grid; place-items: center; cursor: pointer;
+}
+.auth-tabs {
+  display: grid; grid-template-columns: 1fr 1fr;
+  background: #EFE9E2; padding: 4px; border-radius: 14px;
+  margin-bottom: 14px;
+}
+.auth-tabs button {
+  height: 40px; border-radius: 11px; border: 0;
+  background: transparent; font-weight: 700; font-size: 14px;
+  color: #64748B; cursor: pointer; transition: background 150ms, color 150ms, box-shadow 150ms;
+}
+.auth-tabs button[aria-selected="true"] {
+  background: #FFF; color: var(--navy-900);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, .08);
+}
+.auth-google-btn {
+  width: 100%; height: 48px; border-radius: 14px;
+  border: 1.5px solid #E2D9CE; background: #FFF;
+  color: #0F172A; font-weight: 700; font-size: 15px;
+  display: flex; align-items: center; justify-content: center; gap: 10px;
+  cursor: pointer; transition: transform 120ms, background 150ms;
+}
+.auth-google-btn:active { transform: scale(.985); }
+.auth-or {
+  display: flex; align-items: center; gap: 10px;
+  margin: 14px 0; font-size: 12px; font-weight: 600; color: #8B8075;
+}
+.auth-or::before, .auth-or::after {
+  content: ''; flex: 1; height: 1px; background: #E6DDD3;
+}
+.auth-field { margin-bottom: 12px; }
+.auth-field label {
+  display: block; font-size: 12.5px; font-weight: 700;
+  color: #475569; margin-bottom: 6px;
+}
+.auth-input-wrap {
+  position: relative; display: flex; align-items: center;
+}
+.auth-field input {
+  width: 100%; height: 48px; border-radius: 14px;
+  border: 1.5px solid #DFD6CC; background: #FFF;
+  padding: 0 14px; font-size: 16px; color: #0F172A;
+  outline: none; transition: border-color 150ms, box-shadow 150ms;
+}
+.auth-field input:focus {
+  border-color: var(--navy-900);
+  box-shadow: 0 0 0 3px rgba(39, 50, 79, .12);
+}
+.auth-eye {
+  position: absolute; right: 8px;
+  height: 34px; padding: 0 10px; border: 0; background: transparent;
+  color: #64748B; font-size: 12.5px; font-weight: 700; cursor: pointer;
+}
+.auth-submit {
+  width: 100%; height: 50px; border-radius: 14px; border: 0;
+  background: linear-gradient(180deg, #2F3C5E, #1D2640);
+  color: #FFF; font-weight: 800; font-size: 15.5px;
+  margin-top: 6px; cursor: pointer;
+  box-shadow: 0 10px 20px -10px rgba(29, 38, 64, .65);
+  transition: transform 120ms, opacity 150ms;
+}
+.auth-submit:active { transform: scale(.985); }
+.auth-submit:disabled { opacity: .6; cursor: not-allowed; }
+.auth-msg {
+  font-size: 13px; font-weight: 600; border-radius: 12px;
+  padding: 10px 12px; margin-bottom: 12px; line-height: 1.4;
+}
+.auth-msg.err { background: #FEF2F2; color: #991B1B; border: 1px solid #FECACA; }
+.auth-msg.ok  { background: #F0FDF4; color: #166534; border: 1px solid #BBF7D0; }
+.auth-msg[hidden] { display: none; }
+.auth-otp-row {
+  display: grid; grid-template-columns: repeat(6, 1fr); gap: 8px;
+  margin: 14px 0 10px;
+}
+.auth-otp-row input {
+  width: 100%; height: 54px; text-align: center;
+  border-radius: 14px; border: 1.5px solid #DFD6CC; background: #FFF;
+  font-size: 22px; font-weight: 800; color: #0F172A; outline: none;
+}
+.auth-otp-row input:focus {
+  border-color: #D9A11E;
+  box-shadow: 0 0 0 3px rgba(242, 185, 59, .24);
+}
+.auth-foot-link {
+  width: 100%; text-align: center; margin-top: 12px;
+  background: transparent; border: 0; font-size: 13px;
+  font-weight: 700; color: #475569; cursor: pointer;
+}
+.auth-foot-link b { color: var(--navy-900); }
+.auth-foot-link:disabled { opacity: .5; cursor: default; }
 </style>
 </head>
 <body>
@@ -4075,6 +4222,260 @@ function showAuthGate(onSignIn) {
   $('#clerkSignUpBtn').onclick = () => onSignIn?.('signup');
   gate.querySelectorAll('[data-fast]').forEach(b => b.onclick = () => onSignIn?.('signin'));
 }
+const GOOGLE_SVG = '<svg width="20" height="20" viewBox="0 0 24 24" aria-hidden="true"><path fill="#EA4335" d="M12 10.2v3.9h5.5c-.2 1.3-1.5 3.9-5.5 3.9-3.3 0-6-2.7-6-6s2.7-6 6-6c1.9 0 3.1.8 3.9 1.5l2.6-2.5C16.8 3.4 14.6 2.5 12 2.5 6.8 2.5 2.5 6.8 2.5 12s4.3 9.5 9.5 9.5c5.5 0 9.1-3.9 9.1-9.3 0-.6-.1-1.1-.2-1.6H12z"/></svg>';
+
+function mapClerkErr(err) {
+  const code = err?.errors?.[0]?.code || '';
+  const raw = err?.errors?.[0]?.longMessage || err?.errors?.[0]?.message || err?.message || '';
+  if (/password.*incorrect|invalid.*credentials/i.test(code + ' ' + raw)) return 'Email atau password salah.';
+  if (/form_identifier_not_found|account.*not.*found/i.test(code + ' ' + raw)) return 'Akun belum terdaftar. Silakan pilih tab Daftar.';
+  if (/form_identifier_exists|already.*taken/i.test(code + ' ' + raw)) return 'Email sudah terdaftar. Silakan masuk di tab Login.';
+  if (/form_password_length|too short/i.test(code + ' ' + raw)) return 'Password minimal 8 karakter.';
+  if (/form_password_pwned/i.test(code + ' ' + raw)) return 'Password terlalu umum, gunakan kombinasi lain.';
+  if (/form_code_incorrect|incorrect.*code/i.test(code + ' ' + raw)) return 'Kode OTP salah. Cek lagi email kamu.';
+  if (/verification.*expired/i.test(code + ' ' + raw)) return 'Kode OTP kedaluwarsa. Klik kirim ulang.';
+  return raw || 'Gagal memproses permintaan. Coba lagi sebentar.';
+}
+
+function openInAppAuthSheet(clerk, initialMode = 'signin') {
+  let back = $('#inAppAuthSheet');
+  if (!back) {
+    back = document.createElement('div');
+    back.id = 'inAppAuthSheet';
+    back.className = 'auth-sheet-back';
+    document.body.appendChild(back);
+  }
+  let mode = initialMode === 'signup' ? 'signup' : 'signin';
+  let step = 'form'; // 'form' | 'otp'
+  let pendingEmail = '';
+  let pendingSignUp = null;
+  let resendTimer = null;
+  let cooldown = 0;
+
+  const setMsg = (msg, kind = 'err') => {
+    const el = $('#authSheetMsg');
+    if (!el) return;
+    el.hidden = !msg;
+    el.className = `auth-msg ${kind}`;
+    el.textContent = msg || '';
+  };
+
+  const closeSheet = () => {
+    if (resendTimer) { clearInterval(resendTimer); resendTimer = null; }
+    back.hidden = true;
+  };
+
+  const startResendCooldown = () => {
+    cooldown = 45;
+    const btn = $('#authResendOtp');
+    if (resendTimer) clearInterval(resendTimer);
+    if (btn) { btn.disabled = true; btn.textContent = `Kirim ulang (${cooldown}d)`; }
+    resendTimer = setInterval(() => {
+      cooldown--;
+      const b = $('#authResendOtp');
+      if (!b) { clearInterval(resendTimer); return; }
+      if (cooldown <= 0) {
+        clearInterval(resendTimer);
+        b.disabled = false;
+        b.textContent = 'Kirim ulang kode OTP';
+      } else {
+        b.textContent = `Kirim ulang (${cooldown}d)`;
+      }
+    }, 1000);
+  };
+
+  const drawSheet = () => {
+    if (step === 'otp') {
+      back.innerHTML = `
+        <div class="auth-sheet" role="dialog" aria-modal="true" aria-label="Verifikasi OTP">
+          <div class="auth-handle"></div>
+          <div class="auth-sheet-head">
+            <div class="auth-sheet-title"><img src="${ASSETS.head}" alt="">Verifikasi Email</div>
+            <button type="button" class="auth-close" id="authCloseBtn" aria-label="Tutup">&times;</button>
+          </div>
+          <p class="sm muted" style="margin-bottom:8px">Masukkan 6 digit kode OTP yang dikirim ke <b>${esc(pendingEmail)}</b>.</p>
+          <div class="auth-msg err" id="authSheetMsg" hidden></div>
+          <form id="authOtpForm" autocomplete="one-time-code">
+            <div class="auth-otp-row">
+              ${[0,1,2,3,4,5].map(i => `<input type="text" inputmode="numeric" maxlength="1" class="otp-box" data-oi="${i}" aria-label="Digit ${i+1}">`).join('')}
+            </div>
+            <button type="submit" class="auth-submit" id="authSubmitBtn">Verifikasi &amp; Masuk</button>
+          </form>
+          <button type="button" class="auth-foot-link" id="authResendOtp" disabled>Kirim ulang kode OTP</button>
+          <button type="button" class="auth-foot-link" id="authBackToForm">Ganti email</button>
+        </div>`;
+      back.hidden = false;
+      $('#authCloseBtn').onclick = closeSheet;
+      $('#authBackToForm').onclick = () => { step = 'form'; drawSheet(); };
+      startResendCooldown();
+
+      const boxes = [...back.querySelectorAll('.otp-box')];
+      boxes[0]?.focus();
+      boxes.forEach((bx, idx) => {
+        bx.oninput = () => {
+          bx.value = bx.value.replace(/\D/g, '').slice(-1);
+          if (bx.value && boxes[idx + 1]) boxes[idx + 1].focus();
+        };
+        bx.onkeydown = e => {
+          if (e.key === 'Backspace' && !bx.value && boxes[idx - 1]) boxes[idx - 1].focus();
+        };
+        bx.onpaste = e => {
+          const pasted = (e.clipboardData?.getData('text') || '').replace(/\D/g, '').slice(0, 6);
+          if (!pasted) return;
+          e.preventDefault();
+          pasted.split('').forEach((ch, j) => { if (boxes[j]) boxes[j].value = ch; });
+          boxes[Math.min(5, pasted.length - 1)]?.focus();
+        };
+      });
+
+      $('#authResendOtp').onclick = async () => {
+        try {
+          setMsg('');
+          await pendingSignUp.prepareEmailAddressVerification({ strategy: 'email_code' });
+          setMsg('Kode OTP baru sudah dikirim ke email kamu.', 'ok');
+          startResendCooldown();
+        } catch (err) {
+          setMsg(mapClerkErr(err));
+        }
+      };
+
+      $('#authOtpForm').onsubmit = async e => {
+        e.preventDefault();
+        const code = boxes.map(b => b.value).join('');
+        if (code.length !== 6) return setMsg('Masukkan 6 digit kode OTP.');
+        const btn = $('#authSubmitBtn');
+        btn.disabled = true; btn.textContent = 'Memverifikasi...';
+        try {
+          setMsg('');
+          const attempt = await pendingSignUp.attemptEmailAddressVerification({ code });
+          if (attempt.status === 'complete' && attempt.createdSessionId) {
+            await clerk.setActive({ session: attempt.createdSessionId });
+            closeSheet();
+            await bootCloud();
+          } else {
+            setMsg('Verifikasi belum selesai. Periksa lagi kode OTP kamu.');
+          }
+        } catch (err) {
+          setMsg(mapClerkErr(err));
+        } finally {
+          btn.disabled = false; btn.textContent = 'Verifikasi & Masuk';
+        }
+      };
+      return;
+    }
+
+    const isUp = mode === 'signup';
+    back.innerHTML = `
+      <div class="auth-sheet" role="dialog" aria-modal="true" aria-label="${isUp ? 'Daftar Rupipoy' : 'Login Rupipoy'}">
+        <div class="auth-handle"></div>
+        <div class="auth-sheet-head">
+          <div class="auth-sheet-title"><img src="${ASSETS.head}" alt="">${isUp ? 'Daftar Rupipoy' : 'Masuk ke Rupipoy'}</div>
+          <button type="button" class="auth-close" id="authCloseBtn" aria-label="Tutup">&times;</button>
+        </div>
+        <div class="auth-tabs" role="tablist">
+          <button type="button" role="tab" id="tabSignIn" aria-selected="${!isUp}">Login</button>
+          <button type="button" role="tab" id="tabSignUp" aria-selected="${isUp}">Daftar</button>
+        </div>
+        <div class="auth-msg err" id="authSheetMsg" hidden></div>
+        <button type="button" class="auth-google-btn" id="authGoogleBtn">${GOOGLE_SVG}<span>Lanjut dengan Google</span></button>
+        <div class="auth-or">atau pakai email</div>
+        <form id="authMainForm">
+          ${isUp ? `<div class="auth-field"><label for="authName">Nama panggilan</label><input id="authName" type="text" placeholder="Contoh: Rizal" maxlength="40" autocomplete="given-name"></div>` : ''}
+          <div class="auth-field">
+            <label for="authEmail">Email</label>
+            <input id="authEmail" type="email" placeholder="nama@email.com" required autocomplete="email">
+          </div>
+          <div class="auth-field">
+            <label for="authPass">Password</label>
+            <div class="auth-input-wrap">
+              <input id="authPass" type="password" placeholder="${isUp ? 'Minimal 8 karakter' : 'Masukkan password'}" required minlength="${isUp ? 8 : 1}" autocomplete="${isUp ? 'new-password' : 'current-password'}" style="padding-right:66px">
+              <button type="button" class="auth-eye" id="authEyeBtn">Lihat</button>
+            </div>
+          </div>
+          <button type="submit" class="auth-submit" id="authSubmitBtn">${isUp ? 'Buat Akun' : 'Login Sekarang'}</button>
+        </form>
+        <button type="button" class="auth-foot-link" id="authSwitchLink">${isUp ? 'Sudah punya akun? <b>Login</b>' : 'Belum punya akun? <b>Daftar</b>'}</button>
+      </div>`;
+    back.hidden = false;
+    $('#authCloseBtn').onclick = closeSheet;
+    back.onclick = e => { if (e.target === back) closeSheet(); };
+    $('#tabSignIn').onclick = () => { mode = 'signin'; drawSheet(); };
+    $('#tabSignUp').onclick = () => { mode = 'signup'; drawSheet(); };
+    $('#authSwitchLink').onclick = () => { mode = isUp ? 'signin' : 'signup'; drawSheet(); };
+    $('#authEyeBtn').onclick = () => {
+      const inp = $('#authPass');
+      const show = inp.type === 'password';
+      inp.type = show ? 'text' : 'password';
+      $('#authEyeBtn').textContent = show ? 'Tutup' : 'Lihat';
+    };
+
+    $('#authGoogleBtn').onclick = async () => {
+      const gbtn = $('#authGoogleBtn');
+      gbtn.disabled = true;
+      try {
+        setMsg('');
+        const target = isUp ? clerk.client.signUp : clerk.client.signIn;
+        await target.authenticateWithRedirect({
+          strategy: 'oauth_google',
+          redirectUrl: location.origin + '/?sso-callback=1',
+          redirectUrlComplete: location.origin + '/'
+        });
+      } catch (err) {
+        gbtn.disabled = false;
+        setMsg(mapClerkErr(err));
+      }
+    };
+
+    $('#authMainForm').onsubmit = async e => {
+      e.preventDefault();
+      const email = ($('#authEmail')?.value || '').trim();
+      const password = $('#authPass')?.value || '';
+      const firstName = ($('#authName')?.value || '').trim();
+      const btn = $('#authSubmitBtn');
+      if (!email || !password) return setMsg('Email dan password wajib diisi.');
+      btn.disabled = true;
+      btn.textContent = isUp ? 'Mendaftarkan...' : 'Memeriksa...';
+      try {
+        setMsg('');
+        if (isUp) {
+          const payload = { emailAddress: email, password };
+          if (firstName) payload.firstName = firstName;
+          const res = await clerk.client.signUp.create(payload);
+          if (res.status === 'complete' && res.createdSessionId) {
+            await clerk.setActive({ session: res.createdSessionId });
+            closeSheet();
+            await bootCloud();
+          } else {
+            pendingSignUp = res;
+            pendingEmail = email;
+            await res.prepareEmailAddressVerification({ strategy: 'email_code' });
+            step = 'otp';
+            drawSheet();
+          }
+        } else {
+          const res = await clerk.client.signIn.create({ identifier: email, password });
+          if (res.status === 'complete' && res.createdSessionId) {
+            await clerk.setActive({ session: res.createdSessionId });
+            closeSheet();
+            await bootCloud();
+          } else {
+            setMsg('Login membutuhkan verifikasi tambahan di akun Clerk kamu.');
+          }
+        }
+      } catch (err) {
+        setMsg(mapClerkErr(err));
+      } finally {
+        if ($('#authSubmitBtn')) {
+          $('#authSubmitBtn').disabled = false;
+          $('#authSubmitBtn').textContent = isUp ? 'Buat Akun' : 'Login Sekarang';
+        }
+      }
+    };
+  };
+
+  drawSheet();
+}
+
 function decodeClerkDomain(pk) {
   try {
     const parts = String(pk || '').split('_');
@@ -4117,17 +4518,22 @@ async function bootCloud() {
     const clerk = await loadClerkScript(pk);
     await clerk.load();
 
+    // Complete in-app Google OAuth callback without leaving Rupipoy
+    if (location.search.includes('sso-callback=1') || location.search.includes('__clerk')) {
+      try {
+        await clerk.handleRedirectCallback({
+          afterSignInUrl: location.origin + '/',
+          afterSignUpUrl: location.origin + '/',
+          redirectUrl: location.origin + '/'
+        });
+      } catch (cbErr) {
+        console.warn('OAuth callback:', cbErr?.message || cbErr);
+      }
+      if (history.replaceState) history.replaceState({}, '', '/');
+    }
+
     if (!clerk.user) {
-      showAuthGate(mode => {
-        const redirect = { redirectUrl: location.href, fallbackRedirectUrl: location.href };
-        if (mode === 'signup') {
-          try { clerk.openSignUp({ fallbackRedirectUrl: location.href }); }
-          catch (err) { clerk.redirectToSignUp(redirect); }
-        } else {
-          try { clerk.openSignIn({ fallbackRedirectUrl: location.href }); }
-          catch (err) { clerk.redirectToSignIn(redirect); }
-        }
-      });
+      showAuthGate(mode => openInAppAuthSheet(clerk, mode));
       clerk.addListener?.(({ user }) => {
         if (user && cloudMode !== 'cloud') location.reload();
       });
@@ -4143,6 +4549,7 @@ async function bootCloud() {
       return;
     }
     const gate = $('#authGate'); if (gate) gate.hidden = true;
+    const sheet = $('#inAppAuthSheet'); if (sheet) sheet.hidden = true;
     state = { ...defaultState(), ...remoteState };
     if (!Array.isArray(state.wallets) || !state.wallets.length) state.wallets = defaultState().wallets;
     if (!Array.isArray(state.transactions)) state.transactions = [];
@@ -4164,7 +4571,6 @@ async function bootCloud() {
   }
 }
 bootCloud();
-
 
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'visible') {

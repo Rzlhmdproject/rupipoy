@@ -1,4 +1,4 @@
-const CACHE = 'rupipoy-v16';
+const CACHE = 'rupipoy-v17';
 const SHELL = ['/', '/index.html', '/manifest.json', '/cloud-sync.js', '/icon-180.png', '/icon-192.png', '/icon-512.png'];
 
 self.addEventListener('install', e => {
