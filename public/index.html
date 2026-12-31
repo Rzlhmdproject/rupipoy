@@ -2700,8 +2700,8 @@ const views = {
         <div class="row" style="flex-wrap:wrap;gap:4px 14px">${cats.slice(0, 3).map(([id, v]) => `<span class="xs muted row" style="gap:6px"><i style="width:8px;height:8px;border-radius:3px;background:${category(id).color}"></i>${category(id).short} ${pct(v, total)}%</span>`).join('')}</div>`
         : `<div class="split-empty"></div><p class="xs muted">Belum ada pengeluaran bulan ini.</p>`}</section>
       ${streakCard()}
-      ${state.showWeeklyCheckin ? `<section class="card stack-sm o5"><div class="row between"><h2 class="h">Cek mingguan</h2><span class="tag tag-warn num">+${rpShort(state.weeklyOverAmount)}</span></div>
-        <p class="sm muted">Makanan &amp; Minuman minggu ini ${rp(state.weeklyOverAmount)} di atas perkiraan. Anggap sekali saja, atau naikkan budget jadi ${rp(foodBudget + 50000)} per bulan.</p>
+      ${state.showWeeklyCheckin ? `<section class="card stack-sm o5"><div class="row between"><h2 class="h">Cek mingguan</h2><span class="tag tag-warn num">+${state.hideBalance ? '••••' : rpShort(state.weeklyOverAmount)}</span></div>
+        <p class="sm muted">Makanan &amp; Minuman minggu ini ${hidden(state.weeklyOverAmount)} di atas perkiraan. Anggap sekali saja, atau naikkan budget jadi ${hidden(foodBudget + 50000)} per bulan.</p>
         <div class="flow"><button class="btn btn-soft tap" data-action="checkin-once">Sekali saja</button><button class="btn btn-primary tap" data-action="checkin-adjust">Naikkan budget</button></div></section>` : ''}
     </div></div>`;
   },
@@ -3280,14 +3280,28 @@ function openMoreServices() {
 }
 
 /* --- Catat suara (simulasi + dukungan Web Speech API jika tersedia) --- */
-const amountRe = /(\d+(?:[.,]\d+)*)\s*(juta|jt|ribu|rb|k\b)?/;
+const amountRe = /(\d+(?:[.,]\d+)*)\s*(juta|jt|ribu|rb|k\b)?/gi;
 function parseAmount(text) {
-  const m = text.match(amountRe); if (!m) return 0;
-  const mul = /juta|jt/.test(m[2] || '') ? 1e6 : m[2] ? 1e3 : 1;
-  return Math.round(mul > 1 ? parseFloat(m[1].replace(',', '.')) * mul : +m[1].replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.'));
+  const matches = [...String(text || '').matchAll(amountRe)];
+  if (!matches.length) return 0;
+  const m = matches.find(x => x[2]) || matches.find(x => /[.,]\d{3}\b/.test(x[1]) || +x[1].replace(/\D/g, '') >= 100) || matches[matches.length - 1];
+  const unit = (m[2] || '').toLowerCase();
+  const mul = /juta|jt/.test(unit) ? 1e6 : unit ? 1e3 : 1;
+  const norm = mul > 1
+    ? (/^\d{1,3}(?:\.\d{3})+$/.test(m[1]) ? m[1].replace(/\./g, '') : m[1].replace(',', '.'))
+    : m[1].replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.');
+  const val = Math.round(parseFloat(norm) * mul);
+  return Number.isFinite(val) ? val : 0;
 }
 function parseVoice(text) {
-  const walletOf = s => /e-?wallet|dana|gopay|ovo|shopeepay/.test(s) ? 'ewallet' : /tunai|cash/.test(s) ? 'cash' : /rekening|bank/.test(s) ? 'bank' : null;
+  const walletOf = s => {
+    const low = String(s || '').toLowerCase();
+    const custom = state.wallets.find(w => w.name && w.name.length >= 3 && low.includes(w.name.toLowerCase()));
+    if (custom) return custom.id;
+    return /e-?wallet|dana|gopay|ovo|shopeepay/.test(low) ? (state.wallets.find(w => w.id === 'ewallet')?.id || 'ewallet')
+      : /tunai|cash/.test(low) ? (state.wallets.find(w => w.id === 'cash')?.id || 'cash')
+      : /rekening|bank/.test(low) ? (state.wallets.find(w => w.id === 'bank')?.id || 'bank') : null;
+  };
   return text.trim().split(/\s+(?:terus|lalu|sama|dan)\s+|,\s+/i).filter(Boolean).map(part => {
     const l = part.toLowerCase();
     const type = /top\s?up|isi saldo/.test(l) ? 'topup' : /gaji|bonus|terima/.test(l) ? 'income' : 'expense';
@@ -3628,7 +3642,7 @@ function parseReceiptText(raw) {
     const nums = extractRpNumbers(l);
     if (!nums.length) continue;
     const val = nums[nums.length - 1];
-    if (/(grand\s*total|total\s*bayar|total\s*tagihan|jumlah\s*bayar|\btotal\b)/.test(low) && !/sub\s*total/.test(low)) {
+    if (/(grand\s*total|total\s*bayar|total\s*tagihan|jumlah\s*bayar|\btotal\b)/.test(low) && !/sub[\s-]*total/.test(low)) {
       totalPaid = Math.max(totalPaid, val);
     } else if (/(diskon|voucher|promo|potongan|hemat)/.test(low)) {
       voucherSaved += val;
@@ -3651,8 +3665,11 @@ function parseReceiptText(raw) {
   let date = TODAY;
   const dMatch = String(raw || '').match(/(\d{4})[-\/](\d{1,2})[-\/](\d{1,2})/) || String(raw || '').match(/(\d{1,2})[-\/](\d{1,2})[-\/](20\d{2})/);
   if (dMatch) {
-    if (dMatch[1].length === 4) date = `${dMatch[1]}-${dMatch[2].padStart(2, '0')}-${dMatch[3].padStart(2, '0')}`;
-    else date = `${dMatch[3]}-${dMatch[2].padStart(2, '0')}-${dMatch[1].padStart(2, '0')}`;
+    const cand = dMatch[1].length === 4
+      ? `${dMatch[1]}-${dMatch[2].padStart(2, '0')}-${dMatch[3].padStart(2, '0')}`
+      : `${dMatch[3]}-${dMatch[2].padStart(2, '0')}-${dMatch[1].padStart(2, '0')}`;
+    const dt = new Date(cand + 'T12:00:00');
+    if (!Number.isNaN(dt.getTime()) && dt.toISOString().slice(0, 10) === cand) date = cand;
   }
 
   let categoryId = 'daily';
@@ -3798,11 +3815,11 @@ function drawReview() {
 
     ${r.items?.length ? `<div class="card rev-card stack-sm">
       <p class="xs muted" style="font-weight:700">Rincian Item (${r.items.length})</p>
-      ${r.items.map(i => line(esc(i.name), rp(i.price))).join('')}
-      ${r.tax ? line(r.taxLabel || 'Pajak', '+' + rp(r.tax)) : ''}
-      ${r.voucherSaved ? line('Potongan voucher', '-' + rp(r.voucherSaved), 'pos') : ''}
+      ${r.items.map(i => line(esc(i.name), hidden(i.price))).join('')}
+      ${r.tax ? line(r.taxLabel || 'Pajak', '+' + hidden(r.tax)) : ''}
+      ${r.voucherSaved ? line('Potongan voucher', '-' + hidden(r.voucherSaved), 'pos') : ''}
       <hr style="border:0;border-top:1.5px dashed var(--line)">
-      ${line('Total akhir', rp(r.totalPaid))}
+      ${line('Total akhir', hidden(r.totalPaid))}
     </div>` : ''}
 
     ${r.rawText ? `<div><button type="button" class="ocr-raw-toggle" data-action="ocr-raw-toggle">Lihat teks hasil scan</button><pre class="ocr-raw-box" id="ocrRawBox" hidden>${esc(r.rawText)}</pre></div>` : ''}
@@ -3860,12 +3877,15 @@ const actions = {
   'checkin-once': () => { state.showWeeklyCheckin = false; cloudCall(() => window.RupipoyCloud.saveProfile({ showWeeklyCheckin: false })); persist(); render(); toast('Ditandai sekali saja'); },
   'checkin-adjust': () => { state.budgets.food = (state.budgets.food || 380000) + 50000; state.showWeeklyCheckin = false; cloudCall(() => Promise.all([window.RupipoyCloud.saveBudget({ categoryId: 'food', limit: state.budgets.food }), window.RupipoyCloud.saveProfile({ showWeeklyCheckin: false })])); persist(); render(); toast('Budget makan dinaikkan'); },
   filter: id => { ui.filter = id; drawHistory(); },
-  'delete-tx': id => { if (deleteTxById(id)) { drawList(); render(); toast('Transaksi dihapus'); } },
-  'delete-tx-detail': id => { if (deleteTxById(id)) { closePanel(); render(); toast('Transaksi dihapus'); } },
-  'delete-budget': id => { delete state.budgets[id]; cloudCall(() => window.RupipoyCloud.deleteBudget(id)); persist(); closePanel(); render(); toast('Budget dihapus'); },
-  'delete-goal': id => { state.savingsGoals = state.savingsGoals.filter(g => g.id !== id); cloudCall(() => window.RupipoyCloud.deleteGoal(id)); persist(); closePanel(); render(); toast('Target dihapus'); },
+  'delete-tx': id => { if (confirm('Hapus transaksi ini? Saldo akan dikembalikan.') && deleteTxById(id)) { drawList(); render(); toast('Transaksi dihapus'); } },
+  'delete-tx-detail': id => { if (confirm('Hapus transaksi ini? Saldo akan dikembalikan.') && deleteTxById(id)) { closePanel(); render(); toast('Transaksi dihapus'); } },
+  'delete-budget': id => { if (!confirm('Hapus batas anggaran ini?')) return; delete state.budgets[id]; cloudCall(() => window.RupipoyCloud.deleteBudget(id)); persist(); closePanel(); render(); toast('Budget dihapus'); },
+  'delete-goal': id => { if (!confirm('Hapus target tabungan ini?')) return; state.savingsGoals = state.savingsGoals.filter(g => g.id !== id); cloudCall(() => window.RupipoyCloud.deleteGoal(id)); persist(); closePanel(); render(); toast('Target dihapus'); },
   'delete-wallet': id => {
     if (state.wallets.length <= 1) return toast('Minimal harus ada 1 dompet');
+    const used = state.transactions.some(t => t.walletId === id || t.fromId === id);
+    if (used) return toast('Dompet masih dipakai di riwayat transaksi');
+    if (!confirm('Hapus dompet ini?')) return;
     state.wallets = state.wallets.filter(w => w.id !== id); cloudCall(() => window.RupipoyCloud.deleteWallet(id));
     persist(); closePanel(); render(); toast('Dompet dihapus');
   },
@@ -4144,6 +4164,14 @@ async function bootCloud() {
   }
 }
 bootCloud();
+
+
+document.addEventListener('visibilitychange', () => {
+  if (document.visibilityState === 'visible') {
+    const nowIso = new Date(Date.now() - new Date().getTimezoneOffset() * 60000).toISOString().slice(0, 10);
+    if (typeof TODAY === 'string' && nowIso !== TODAY) location.reload();
+  }
+});
 
 </script>
 <script>if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>

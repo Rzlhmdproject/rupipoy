@@ -8,3 +8,5 @@ ALTER TABLE profiles ADD COLUMN IF NOT EXISTS order_note TEXT;
 UPDATE profiles
 SET role = 'admin', status = 'approved'
 WHERE LOWER(email) = 'rizalhamdi2418@gmail.com';
+
+CREATE INDEX IF NOT EXISTS idx_profiles_status ON profiles(status);
