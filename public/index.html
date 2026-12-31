@@ -2417,7 +2417,7 @@ body {
 /* Hero Navy Balance Card with golden rim + gentle shimmer */
 .suit.wallet {
   position: relative;
-  overflow: hidden;
+  overflow: visible !important;
   background: linear-gradient(145deg, #2B3960 0%, #1F2947 68%, #2E3D66 100%) !important;
   border: 1.5px solid rgba(242, 185, 59, .38) !important;
   box-shadow:
@@ -2425,7 +2425,7 @@ body {
     -4px -4px 14px rgba(255, 255, 255, .65),
     inset 0 1px 0 rgba(255, 240, 200, .28) !important;
 }
-.suit.wallet::after {
+.suit.wallet::after { display: none !important;
   content: '';
   position: absolute;
   inset: 0;
@@ -2613,6 +2613,68 @@ body {
   display: flex !important;
   align-items: center !important;
   justify-content: center !important;
+}
+
+/* === All-Tab Visual Bug Fixes (v21) === */
+.suit, .suit.wallet, .wallet {
+  overflow: visible !important;
+}
+.wallet .strap {
+  z-index: 6 !important;
+}
+.suit.wallet .fox, .suit.wallet .fox-wrap, .suit.wallet > img, .suit.wallet .mascot {
+  z-index: 5 !important;
+}
+/* Clean inner tile inside colorful 3D service buttons (no awkward double nested box) */
+.card.services .service .tile {
+  background: transparent !important;
+  border: 0 !important;
+  box-shadow: none !important;
+  width: 38px !important;
+  height: 38px !important;
+  margin-bottom: 2px !important;
+}
+.card.services .service .tile svg {
+  width: 24px !important;
+  height: 24px !important;
+}
+.card.services .service:nth-child(1) .tile { color: #059669 !important; }
+.card.services .service:nth-child(2) .tile { color: #B45309 !important; }
+.card.services .service:nth-child(3) .tile { color: #1D4ED8 !important; }
+.card.services .service:nth-child(4) .tile { color: #6D28D9 !important; }
+
+/* Flush mobile bottom navigation — ZERO gap / text leaking underneath on iOS */
+@media (max-width: 899px) {
+  .tabbar {
+    position: fixed !important;
+    left: 0 !important;
+    right: 0 !important;
+    bottom: 0 !important;
+    max-width: 100% !important;
+    margin: 0 !important;
+    height: calc(68px + env(safe-area-inset-bottom, 0px)) !important;
+    padding: 0 8px env(safe-area-inset-bottom, 0px) !important;
+    border-radius: 22px 22px 0 0 !important;
+    border-top: 1px solid #EAE3DA !important;
+    border-left: 0 !important;
+    border-right: 0 !important;
+    border-bottom: 0 !important;
+    background: #FBF8F4 !important;
+    box-shadow: 0 -8px 24px -8px rgba(31, 41, 71, .16) !important;
+    z-index: 40 !important;
+  }
+  .tabbar .snap {
+    margin-top: -22px !important;
+  }
+  main, .page, .home {
+    padding-bottom: calc(108px + env(safe-area-inset-bottom, 0px)) !important;
+  }
+}
+
+/* Keep Streak card & all 7 day circles crisp and unclipped */
+.streak {
+  overflow: visible !important;
+  padding-bottom: 18px !important;
 }
 </style>
 </head>
