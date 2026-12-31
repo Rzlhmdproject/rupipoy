@@ -58,6 +58,14 @@ window.RupipoyCloud = (() => {
     addGoal: body => api('/api/goals', { method: 'POST', body }),
     updateGoal: body => api('/api/goals', { method: 'PUT', body }),
     deleteGoal: id => api(`/api/goals?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    saveBill: body => api('/api/bills', { method: 'POST', body }),
+    updateBill: (id, lastPaidMonth) => api('/api/bills', { method: 'PUT', body: { id, lastPaidMonth } }),
+    deleteBill: id => api(`/api/bills?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    saveDebt: body => api('/api/debts', { method: 'POST', body }),
+    updateDebt: (id, status) => api('/api/debts', { method: 'PUT', body: { id, status } }),
+    deleteDebt: id => api(`/api/debts?id=${encodeURIComponent(id)}`, { method: 'DELETE' }),
+    deleteAccount: () => api('/api/profile', { method: 'DELETE' }),
+    listTransactionsMore: (before, limit = 100) => api(`/api/transactions?before=${encodeURIComponent(before)}&limit=${encodeURIComponent(limit)}`),
     async uploadReceipt(dataUrl) {
       const blob = await (await fetch(dataUrl)).blob();
       const form = new FormData();
