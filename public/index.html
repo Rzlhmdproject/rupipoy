@@ -2742,6 +2742,50 @@ body {
 }
 .wa-btn:active { transform: scale(.96); }
 .pill-row { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; }
+
+/* === Redesign Hutang & Piutang v25 === */
+.debt-summary {
+  background: linear-gradient(145deg, #27324F, #1A233A);
+  color: #FFF; border-radius: 22px; padding: 16px 18px;
+  display: grid; grid-template-columns: 1fr 1px 1fr; gap: 14px; align-items: center;
+  box-shadow: 0 10px 22px -10px rgba(26, 35, 58, .48);
+}
+.debt-summary .div { height: 38px; background: rgba(255,255,255,.16); }
+.debt-summary small { display: block; font-size: 11px; font-weight: 700; letter-spacing: .04em; text-transform: uppercase; opacity: .72; margin-bottom: 4px; }
+.debt-summary b { font: 800 18px/1.15 var(--font-display); }
+.debt-summary .is-in b { color: #6EE7B7; }
+.debt-summary .is-out b { color: #FDE047; }
+.debt-list-wrap { padding: 4px 0 !important; gap: 0 !important; }
+.debt-row {
+  display: flex; align-items: center; gap: 12px; padding: 13px 16px;
+}
+.debt-row + .debt-row { border-top: 1px solid #EFEAE3; }
+.debt-av {
+  width: 42px; height: 42px; border-radius: 14px; flex: none;
+  display: grid; place-items: center; font: 800 16px/1 var(--font-display);
+}
+.debt-av.piutang { background: #E3F9EE; color: #047857; }
+.debt-av.hutang  { background: #FEF2F2; color: #B91C1C; }
+.debt-av.paid    { background: #F1ECE6; color: #78716C; }
+.debt-meta { flex: 1; min-width: 0; }
+.debt-meta p { font-weight: 800; font-size: 14.5px; color: var(--navy-900); }
+.debt-meta span { display: block; font-size: 12px; color: #64748B; margin-top: 1px; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.debt-right { text-align: right; flex: none; }
+.debt-right b { display: block; font: 800 14.5px/1.2 var(--font-display); color: var(--navy-900); }
+.debt-acts {
+  display: flex; align-items: center; gap: 6px; padding: 0 16px 12px 70px;
+}
+.debt-chip {
+  height: 30px; padding: 0 11px; border-radius: 99px; border: 1px solid #E2D9CE;
+  background: #FFF; color: var(--navy-900); font-size: 12px; font-weight: 700;
+  display: inline-flex; align-items: center; justify-content: center; gap: 4px;
+  text-decoration: none; cursor: pointer;
+}
+.debt-chip.pri { background: #27324F; color: #FFF; border-color: #27324F; }
+.debt-chip.wa  { background: #E3F9EE; color: #047857; border-color: #9EE2C0; }
+.debt-chip.del { background: transparent; color: #DC2626; border-color: #F3D1CE; margin-left: auto; }
+.debt-chip:active { transform: scale(.95); }
+.pin-key.is-muted { font-size: 12px; font-weight: 700; color: rgba(255,245,233,.72); line-height: 1.15; }
 </style>
 </head>
 <body>
@@ -3199,6 +3243,7 @@ const moreServices = [
   ['nabung', 'Nabung', 'plum', 'piggy'],
   ['voucher', 'Voucher', 'rose', 'ticket'],
   ['stats', 'Statistik', 'navy', 'chart'],
+  ['debts', 'Hutang', 'rose', 'wallet'],
   ['export', 'Ekspor', 'fox', 'export']
 ];
 
@@ -3848,7 +3893,7 @@ function parseAmount(text) {
   const unit = (m[2] || '').toLowerCase();
   const mul = /juta|jt/.test(unit) ? 1e6 : unit ? 1e3 : 1;
   const norm = mul > 1
-    ? (/^\d{1,3}(?:\.\d{3})+$/.test(m[1]) ? m[1].replace(/\./g, '') : m[1].replace(',', '.'))
+    ? m[1].replace(',', '.')
     : m[1].replace(/[.,](?=\d{3}\b)/g, '').replace(',', '.');
   const val = Math.round(parseFloat(norm) * mul);
   return Number.isFinite(val) ? val : 0;
@@ -4395,7 +4440,7 @@ function drawReview() {
 }
 
 /* ================= 8. AKSI (event delegation) ================= */
-const serviceMap = { topup: () => openQuick('topup'), catat: openCatat, scan: openScan, more: openMoreServices, voice: openVoice, nabung: () => openQuick('savegoal'), voucher: openVoucher, stats: () => openInsight('statistik'), export: openExport };
+const serviceMap = { topup: () => openQuick('topup'), catat: openCatat, scan: openScan, more: openMoreServices, voice: openVoice, nabung: () => openQuick('savegoal'), voucher: openVoucher, stats: () => openInsight('statistik'), debts: openDebtsPanel, export: openExport };
 const actions = {
   nav: id => { state.nav = id; persist(); render(true); scrollTo({ top: 0 }); },
   service: id => serviceMap[id](), quick: openQuick, voice: openVoice, history: () => openInsight('riwayat'), export: openExport,
@@ -4405,7 +4450,7 @@ const actions = {
   'pay-bill': id => payBill(id),
   'del-bill': id => deleteBill(id),
   'add-debt': () => openDebtModal(),
-  'debt-tab': id => { ui.debtTab = id; render(); },
+  'debt-tab': id => { ui.debtTab = id; render(); const b = $('#debtsPanelBody'); if (b) b.innerHTML = renderDebtsSection(true); },
   'settle-debt': id => settleDebt(id),
   'del-debt': id => deleteDebt(id),
   'adm-filter': id => { admFilter = id; drawAdminPanel(); },
@@ -4930,10 +4975,18 @@ async function loadClerkScript(pk) {
 }
 async function bootCloud() {
   if (!window.RupipoyCloud || location.protocol === 'file:' || window.PREVIEW) return;
+  if (typeof navigator !== 'undefined' && !navigator.onLine) {
+    cloudMode = 'local';
+    toast('Mode offline — data tersimpan di HP');
+    return;
+  }
   try {
     const cfg = await fetch('/api/config').then(r => r.ok ? r.json() : null).catch(() => null);
     const pk = (cfg?.clerkPublishableKey || '').trim();
-    if (!pk) return;
+    if (!pk) {
+      if (!navigator.onLine) { cloudMode = 'local'; toast('Mode offline — data tersimpan di HP'); }
+      return;
+    }
 
     const clerk = await loadClerkScript(pk);
     await clerk.load();
@@ -4985,6 +5038,11 @@ async function bootCloud() {
     render(true);
   } catch (e) {
     console.warn('Cloud boot error:', e?.message || e);
+    if (!navigator.onLine || /failed to fetch|gagal memuat|network/i.test(String(e?.message || ''))) {
+      cloudMode = 'local';
+      toast('Mode offline — data tersimpan di perangkat');
+      return;
+    }
     showAuthGate(() => location.reload());
     const gate = $('#authGate');
     if (gate && !gate.querySelector('.auth-err')) {
@@ -5002,18 +5060,35 @@ document.addEventListener('visibilitychange', () => {
 });
 
 
-/* ================= 10. KUNCI PIN 4-6 DIGIT (APP LOCK) ================= */
+/* ================= 10. KUNCI PIN 4-6 DIGIT (APP LOCK — FIXED v25) ================= */
 const PIN_KEY = 'rupipoy_pin_hash_v1';
 const PIN_LEN_KEY = 'rupipoy_pin_len_v1';
 const hasAppPin = () => { try { return !!localStorage.getItem(PIN_KEY); } catch { return false; } };
 const getAppPinLen = () => { try { return Math.min(6, Math.max(4, +(localStorage.getItem(PIN_LEN_KEY) || 4))); } catch { return 4; } };
 async function hashPin(pin) {
-  const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode('rupipoy_salt_' + pin));
-  return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  const txt = 'rupipoy_salt_' + pin;
+  if (window.crypto?.subtle?.digest) {
+    const buf = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(txt));
+    return [...new Uint8Array(buf)].map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  // Safe deterministic fallback if crypto.subtle unavailable
+  let h = 2166136261;
+  for (let i = 0; i < txt.length; i++) { h ^= txt.charCodeAt(i); h = Math.imul(h, 16777619); }
+  return 'fb_' + (h >>> 0).toString(16);
 }
 
 let pinLastHidden = 0;
+let pinKeyHandler = null;
+
+function isAuthScreenOpen() {
+  const g = $('#authGate'), s = $('#inAppAuthSheet');
+  return Boolean((g && !g.hidden) || (s && !s.hidden));
+}
+
 function showPinOverlay({ mode = 'unlock', targetLen = getAppPinLen(), onSuccess } = {}) {
+  // Never trap a logged-out user behind PIN lock screen
+  if (mode === 'unlock' && isAuthScreenOpen()) return;
+
   let ov = $('#pinOverlay');
   if (!ov) {
     ov = document.createElement('div');
@@ -5023,105 +5098,171 @@ function showPinOverlay({ mode = 'unlock', targetLen = getAppPinLen(), onSuccess
   }
   let buf = '';
   let firstPin = '';
-  let step = mode === 'setup' ? 'new' : 'unlock';
+  let errText = '';
+  let busy = false;
+  let step = mode === 'setup' ? 'new' : mode === 'verify' ? 'verify' : 'unlock';
   const len = targetLen;
 
-  const titleText = () => step === 'new' ? `Buat PIN ${len} Digit` : step === 'confirm' ? 'Ulangi PIN Kamu' : 'Masukkan PIN Rupipoy';
-  const subText = () => step === 'new' ? 'Melindungi aplikasi saat dibuka di HP ini' : step === 'confirm' ? 'Pastikan kedua PIN sama persis' : 'Ketuk angka untuk membuka aplikasi';
+  const cleanup = () => {
+    if (pinKeyHandler) { document.removeEventListener('keydown', pinKeyHandler); pinKeyHandler = null; }
+    ov.hidden = true;
+  };
+
+  const titleText = () =>
+    step === 'new' ? `Buat PIN ${len} Digit`
+    : step === 'confirm' ? 'Ulangi PIN Kamu'
+    : step === 'verify' ? 'Masukkan PIN Saat Ini'
+    : 'Masukkan PIN Rupipoy';
+
+  const subText = () =>
+    step === 'new' ? 'Melindungi aplikasi saat dibuka di HP ini'
+    : step === 'confirm' ? 'Pastikan kedua PIN sama persis'
+    : step === 'verify' ? 'Verifikasi dulu sebelum mengubah PIN'
+    : 'Ketuk angka untuk membuka aplikasi';
+
+  const updateDots = () => {
+    ov.querySelectorAll('.pin-dot').forEach((d, i) => d.classList.toggle('filled', i < buf.length));
+  };
+
+  const showErr = msg => {
+    errText = msg;
+    const el = $('#pinErr'); if (el) el.textContent = msg;
+    const dots = $('#pinDots');
+    if (dots) { dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); }
+  };
+
+  const handleKey = async k => {
+    if (busy) return;
+    if (k === 'cancel') {
+      if (mode === 'setup' || mode === 'verify') cleanup();
+      return;
+    }
+    if (k === 'forgot') {
+      if (confirm('Lupa PIN? Kunci PIN lokal di HP ini akan dihapus dan data akunmu tetap aman. Lanjutkan?')) {
+        try { localStorage.removeItem(PIN_KEY); localStorage.removeItem(PIN_LEN_KEY); } catch {}
+        cleanup(); render(); toast('Kunci PIN direset');
+      }
+      return;
+    }
+    if (k === 'del') {
+      if (buf.length > 0) { buf = buf.slice(0, -1); updateDots(); }
+      return;
+    }
+    if (!/^\d$/.test(k) || buf.length >= len) return;
+    errText = '';
+    const errEl = $('#pinErr'); if (errEl) errEl.textContent = '';
+    buf += k; updateDots();
+    if (buf.length < len) return;
+
+    busy = true;
+    try {
+      if (step === 'new') {
+        firstPin = buf; buf = ''; step = 'confirm';
+        setTimeout(() => { busy = false; draw(); }, 130);
+      } else if (step === 'confirm') {
+        if (buf !== firstPin) {
+          buf = ''; firstPin = ''; step = 'new';
+          showErr('PIN tidak sama, silakan ulangi dari awal.');
+          setTimeout(() => { busy = false; draw(); }, 460);
+        } else {
+          const h = await hashPin(buf);
+          try { localStorage.setItem(PIN_KEY, h); localStorage.setItem(PIN_LEN_KEY, String(len)); } catch {}
+          cleanup(); busy = false;
+          toast(`Kunci PIN ${len} digit aktif`);
+          render(); onSuccess?.();
+        }
+      } else {
+        const h = await hashPin(buf);
+        let saved = '';
+        try { saved = localStorage.getItem(PIN_KEY) || ''; } catch {}
+        if (h === saved) {
+          cleanup(); busy = false;
+          onSuccess?.();
+        } else {
+          buf = '';
+          showErr('PIN salah, silakan coba lagi.');
+          setTimeout(() => { busy = false; updateDots(); }, 340);
+        }
+      }
+    } catch {
+      busy = false; buf = ''; updateDots();
+      showErr('Terjadi kendala saat mengecek PIN.');
+    }
+  };
 
   const draw = () => {
     ov.innerHTML = `
       <img class="pin-fox" src="${ASSETS.head}" alt="Rupipoy">
       <div class="pin-title">${titleText()}</div>
       <div class="pin-sub">${subText()}</div>
-      <div class="pin-err" id="pinErr"></div>
+      <div class="pin-err" id="pinErr">${esc(errText)}</div>
       <div class="pin-dots" id="pinDots">${Array.from({ length: len }, (_, i) => `<i class="pin-dot ${i < buf.length ? 'filled' : ''}"></i>`).join('')}</div>
       <div class="pin-pad">
         ${[1,2,3,4,5,6,7,8,9].map(n => `<button type="button" class="pin-key" data-pk="${n}">${n}</button>`).join('')}
-        <button type="button" class="pin-key is-ghost" data-pk="cancel">${mode === 'setup' ? 'Batal' : ''}</button>
+        ${mode === 'unlock'
+          ? `<button type="button" class="pin-key is-ghost is-muted" data-pk="forgot">Lupa<br>PIN?</button>`
+          : `<button type="button" class="pin-key is-ghost" data-pk="cancel">Batal</button>`}
         <button type="button" class="pin-key" data-pk="0">0</button>
-        <button type="button" class="pin-key is-ghost" data-pk="del">⌫</button>
+        <button type="button" class="pin-key is-ghost" data-pk="del" aria-label="Hapus">⌫</button>
       </div>`;
     ov.hidden = false;
     ov.querySelectorAll('[data-pk]').forEach(btn => {
-      btn.onclick = async () => {
-        const k = btn.dataset.pk;
-        if (k === 'cancel') { if (mode === 'setup') ov.hidden = true; return; }
-        if (k === 'del') { buf = buf.slice(0, -1); drawDots(); return; }
-        if (!/^\d$/.test(k) || buf.length >= len) return;
-        buf += k; drawDots();
-        if (buf.length < len) return;
-
-        if (step === 'new') {
-          firstPin = buf; buf = ''; step = 'confirm';
-          setTimeout(draw, 110);
-        } else if (step === 'confirm') {
-          if (buf !== firstPin) {
-            fail('PIN tidak sama, coba ulangi.');
-            buf = ''; firstPin = ''; step = 'new';
-            setTimeout(draw, 420);
-          } else {
-            const h = await hashPin(buf);
-            try { localStorage.setItem(PIN_KEY, h); localStorage.setItem(PIN_LEN_KEY, String(len)); } catch {}
-            ov.hidden = true;
-            toast(`Kunci PIN ${len} digit aktif`);
-            render();
-            onSuccess?.();
-          }
-        } else {
-          const h = await hashPin(buf);
-          let saved = '';
-          try { saved = localStorage.getItem(PIN_KEY) || ''; } catch {}
-          if (h === saved) {
-            ov.hidden = true;
-            onSuccess?.();
-          } else {
-            fail('PIN salah, silakan coba lagi.');
-            buf = ''; setTimeout(drawDots, 320);
-          }
-        }
-      };
+      btn.onclick = () => handleKey(btn.dataset.pk);
     });
   };
-  const drawDots = () => {
-    const dots = ov.querySelectorAll('.pin-dot');
-    dots.forEach((d, i) => d.classList.toggle('filled', i < buf.length));
+
+  if (pinKeyHandler) document.removeEventListener('keydown', pinKeyHandler);
+  pinKeyHandler = e => {
+    if (ov.hidden) return;
+    if (/^\d$/.test(e.key)) handleKey(e.key);
+    else if (e.key === 'Backspace') handleKey('del');
+    else if (e.key === 'Escape' && mode !== 'unlock') handleKey('cancel');
   };
-  const fail = msg => {
-    const err = $('#pinErr'); if (err) err.textContent = msg;
-    const dots = $('#pinDots'); if (dots) { dots.classList.remove('shake'); void dots.offsetWidth; dots.classList.add('shake'); }
-  };
+  document.addEventListener('keydown', pinKeyHandler);
   draw();
 }
 
 function openPinSettings() {
   const active = hasAppPin();
   openPanel('Kunci PIN (App Lock)', `<div class="stack-sm">
-    <p class="sm muted">${active ? `PIN ${getAppPinLen()} digit sedang <b>aktif</b>. Aplikasi akan terkunci saat dibuka ulang atau ditinggal lebih dari 30 detik.` : 'Tambahkan PIN 4 atau 6 digit agar aplikasi aman saat HP dipinjam teman.'}</p>
+    <p class="sm muted">${active ? `PIN ${getAppPinLen()} digit sedang <b>aktif</b>. Aplikasi terkunci otomatis saat dibuka ulang atau ditinggal >30 detik.` : 'Tambahkan PIN 4 atau 6 digit agar aplikasi aman saat HP dipinjam teman.'}</p>
     <div class="flow" style="margin-top:8px">
-      <button type="button" class="btn btn-primary tap" id="pinSet4">${active ? 'Ganti PIN 4 Digit' : 'Aktifkan 4 Digit'}</button>
-      <button type="button" class="btn btn-soft tap" id="pinSet6">${active ? 'Ganti PIN 6 Digit' : 'Aktifkan 6 Digit'}</button>
+      <button type="button" class="btn btn-primary tap" id="pinSet4">${active ? 'Ganti ke 4 Digit' : 'Aktifkan 4 Digit'}</button>
+      <button type="button" class="btn btn-soft tap" id="pinSet6">${active ? 'Ganti ke 6 Digit' : 'Aktifkan 6 Digit'}</button>
     </div>
     ${active ? `<button type="button" class="btn btn-danger tap" id="pinOffBtn" style="margin-top:6px">Nonaktifkan Kunci PIN</button>` : ''}
   </div>`);
-  $('#pinSet4').onclick = () => { closePanel(); showPinOverlay({ mode: 'setup', targetLen: 4 }); };
-  $('#pinSet6').onclick = () => { closePanel(); showPinOverlay({ mode: 'setup', targetLen: 6 }); };
+  const goSetup = n => {
+    closePanel();
+    if (active) {
+      showPinOverlay({ mode: 'verify', targetLen: getAppPinLen(), onSuccess: () => showPinOverlay({ mode: 'setup', targetLen: n }) });
+    } else {
+      showPinOverlay({ mode: 'setup', targetLen: n });
+    }
+  };
+  $('#pinSet4').onclick = () => goSetup(4);
+  $('#pinSet6').onclick = () => goSetup(6);
   const offBtn = $('#pinOffBtn');
   if (offBtn) offBtn.onclick = () => {
-    if (!confirm('Nonaktifkan Kunci PIN?')) return;
-    try { localStorage.removeItem(PIN_KEY); localStorage.removeItem(PIN_LEN_KEY); } catch {}
-    closePanel(); render(); toast('Kunci PIN dinonaktifkan');
+    closePanel();
+    showPinOverlay({
+      mode: 'verify', targetLen: getAppPinLen(),
+      onSuccess: () => {
+        try { localStorage.removeItem(PIN_KEY); localStorage.removeItem(PIN_LEN_KEY); } catch {}
+        render(); toast('Kunci PIN dinonaktifkan');
+      }
+    });
   };
 }
 
-if (hasAppPin()) setTimeout(() => { if (hasAppPin()) showPinOverlay({ mode: 'unlock' }); }, 180);
+// Only trigger lock when user is actually logged in (not on Login/OTP sheet)
+setTimeout(() => { if (hasAppPin() && !isAuthScreenOpen()) showPinOverlay({ mode: 'unlock' }); }, 450);
 document.addEventListener('visibilitychange', () => {
   if (document.visibilityState === 'hidden') { pinLastHidden = Date.now(); }
-  else if (hasAppPin() && pinLastHidden && (Date.now() - pinLastHidden > 30000)) {
+  else if (hasAppPin() && !isAuthScreenOpen() && pinLastHidden && (Date.now() - pinLastHidden > 30000)) {
     showPinOverlay({ mode: 'unlock' });
   }
 });
-
 
 /* ================= 11. TAHAP 2: TAGIHAN RUTIN & HUTANG/PIUTANG ================= */
 function billDueInfo(b) {
@@ -5209,42 +5350,57 @@ function normalizeWaPhone(raw) {
   return d;
 }
 
-function renderDebtsSection() {
+function renderDebtsSection(inPanel = false) {
   const tab = ui.debtTab === 'hutang' ? 'hutang' : 'piutang';
-  const list = (Array.isArray(state.debts) ? state.debts : []).filter(d => d.kind === tab);
-  const openTotal = sum(list.filter(d => d.status !== 'paid'), d => d.amount);
+  const all = Array.isArray(state.debts) ? state.debts : [];
+  const openPiutang = sum(all.filter(d => d.kind === 'piutang' && d.status !== 'paid'), d => d.amount);
+  const openHutang = sum(all.filter(d => d.kind === 'hutang' && d.status !== 'paid'), d => d.amount);
+  const list = all.filter(d => d.kind === tab).sort((a, b) => (a.status === 'paid') - (b.status === 'paid'));
+
   return `
-    <div class="row between" style="margin-top:8px">
-      <h2 class="h">Hutang &amp; piutang</h2>
-      <button class="btn btn-sm btn-soft tap" data-action="add-debt">${icon('plus')} Catat</button>
+    ${inPanel ? '' : `<div class="row between" style="margin-top:10px"><h2 class="h">Hutang &amp; piutang</h2><button class="btn btn-sm btn-soft tap" data-action="add-debt">${icon('plus')} Catat</button></div>`}
+    <div class="debt-summary num">
+      <div class="is-in"><small>Teman pinjam</small><b>${hidden(openPiutang)}</b></div>
+      <i class="div"></i>
+      <div class="is-out"><small>Saya pinjam</small><b>${hidden(openHutang)}</b></div>
     </div>
     <div class="debt-tabs" role="tablist">
-      <button type="button" data-action="debt-tab" data-id="piutang" aria-pressed="${tab === 'piutang'}">Teman pinjam</button>
-      <button type="button" data-action="debt-tab" data-id="hutang" aria-pressed="${tab === 'hutang'}">Saya pinjam</button>
+      <button type="button" data-action="debt-tab" data-id="piutang" aria-pressed="${tab === 'piutang'}">Teman pinjam (${all.filter(d => d.kind === 'piutang' && d.status !== 'paid').length})</button>
+      <button type="button" data-action="debt-tab" data-id="hutang" aria-pressed="${tab === 'hutang'}">Saya pinjam (${all.filter(d => d.kind === 'hutang' && d.status !== 'paid').length})</button>
     </div>
-    ${openTotal > 0 ? `<p class="xs muted num" style="margin:-4px 2px 0">Total belum lunas: <b>${hidden(openTotal)}</b></p>` : ''}
-    <div class="cards">${list.map(d => {
+    ${list.length ? `<div class="card debt-list-wrap">${list.map(d => {
       const paid = d.status === 'paid';
+      const initial = esc((d.person || '?').trim()[0].toUpperCase());
       const waPhone = normalizeWaPhone(d.phone);
       const dueTxt = d.dueDate ? shortDate(d.dueDate) : '';
       const waMsg = encodeURIComponent(`Halo ${d.person}, izin mengingatkan secara santai soal catatan ${d.kind === 'piutang' ? 'pinjaman' : 'pembayaran'} sebesar ${rp(d.amount)}${dueTxt ? ' (jatuh tempo ' + dueTxt + ')' : ''}. Terima kasih banyak ya!`);
       const waHref = waPhone ? `https://wa.me/${waPhone}?text=${waMsg}` : `https://wa.me/?text=${waMsg}`;
-      return `<div class="card stack-sm debt-card">
-        <div class="row">
-          ${tile(tab === 'piutang' ? 'salary' : 'daily', paid ? 'mint' : (tab === 'piutang' ? 'gold' : 'rose'))}
-          <div class="grow" style="min-width:0">
-            <p style="font-weight:800">${esc(d.person)}</p>
-            <p class="xs muted num">${hidden(d.amount)}${dueTxt ? ' • ' + esc(dueTxt) : ''}${d.note ? ' • ' + esc(d.note) : ''}</p>
+      return `<div>
+        <div class="debt-row">
+          <div class="debt-av ${paid ? 'paid' : d.kind}">${initial}</div>
+          <div class="debt-meta">
+            <p>${esc(d.person)}</p>
+            <span>${[dueTxt ? 'Tempo ' + esc(dueTxt) : '', d.note ? esc(d.note) : ''].filter(Boolean).join(' • ') || (paid ? 'Sudah lunas' : 'Belum ada catatan')}</span>
           </div>
-          <span class="tag ${paid ? 'tag-ok' : 'tag-warn'}">${paid ? 'Lunas ✓' : 'Belum'}</span>
+          <div class="debt-right">
+            <b class="num">${hidden(d.amount)}</b>
+            <span class="tag ${paid ? 'tag-ok' : 'tag-warn'}" style="margin-top:3px">${paid ? 'Lunas ✓' : 'Belum'}</span>
+          </div>
         </div>
-        <div class="pill-row">
-          ${!paid ? `<button type="button" class="btn btn-sm btn-primary tap" data-action="settle-debt" data-id="${esc(d.id)}" style="height:34px">Tandai Lunas</button>` : ''}
-          ${!paid && tab === 'piutang' ? `<a class="wa-btn" href="${waHref}" target="_blank" rel="noopener">Ingatkan WA</a>` : ''}
-          <button type="button" class="btn btn-sm btn-soft tap" data-action="del-debt" data-id="${esc(d.id)}" style="height:34px;padding:0 12px">Hapus</button>
+        <div class="debt-acts">
+          ${!paid ? `<button type="button" class="debt-chip pri tap" data-action="settle-debt" data-id="${esc(d.id)}">Tandai Lunas</button>` : ''}
+          ${!paid && tab === 'piutang' ? `<a class="debt-chip wa tap" href="${waHref}" target="_blank" rel="noopener">WA</a>` : ''}
+          <button type="button" class="debt-chip del tap" data-action="del-debt" data-id="${esc(d.id)}" aria-label="Hapus">Hapus</button>
         </div>
       </div>`;
-    }).join('') || emptyState(tab === 'piutang' ? 'Belum ada catatan teman yang meminjam uang.' : 'Belum ada catatan hutang.')}</div>`;
+    }).join('')}</div>` : emptyState(tab === 'piutang' ? 'Belum ada catatan teman yang meminjam uang.' : 'Belum ada catatan hutang.')}`;
+}
+
+function openDebtsPanel() {
+  openPanel('Hutang & piutang', `<div class="stack-sm" id="debtsPanelBody">${renderDebtsSection(true)}</div>`, {
+    tall: true,
+    extra: `<button type="button" class="btn btn-sm btn-primary tap" data-action="add-debt" style="height:34px;padding:0 12px">${icon('plus')} Catat</button>`
+  });
 }
 
 function openDebtModal() {
@@ -5299,6 +5455,45 @@ function deleteDebt(id) {
   if (!confirm('Hapus catatan ini?')) return;
   state.debts = (state.debts || []).filter(x => String(x.id) !== String(id));
   persist(); render(); toast('Catatan dihapus');
+}
+
+
+
+window.addEventListener('offline', () => toast('Kamu sedang offline — pencatatan lokal tetap aktif'));
+window.addEventListener('online', () => { if (cloudMode === 'local') toast('Koneksi kembali! Muat ulang untuk sinkronisasi cloud.'); });
+
+/* ================= 12. OFFLINE AUTO-SYNC QUEUE ================= */
+const SYNC_Q_KEY = 'rupipoy_sync_queue_v1';
+const loadSyncQueue = () => { try { const q = JSON.parse(localStorage.getItem(SYNC_Q_KEY) || '[]'); return Array.isArray(q) ? q : []; } catch { return []; } };
+const saveSyncQueue = q => { try { localStorage.setItem(SYNC_Q_KEY, JSON.stringify(q)); } catch {} };
+function enqueueOfflineTx(payload) {
+  const q = loadSyncQueue();
+  q.push({ payload, queuedAt: Date.now() });
+  saveSyncQueue(q);
+}
+let flushingQueue = false;
+async function flushSyncQueue() {
+  if (flushingQueue || !cloudOk() || !navigator.onLine) return 0;
+  const q = loadSyncQueue();
+  if (!q.length) return 0;
+  flushingQueue = true;
+  const left = [];
+  let okCount = 0;
+  for (const item of q) {
+    try {
+      await window.RupipoyCloud.addTransaction(item.payload);
+      okCount++;
+    } catch {
+      left.push(item);
+    }
+  }
+  saveSyncQueue(left);
+  flushingQueue = false;
+  if (okCount > 0) {
+    toast(`${okCount} transaksi offline berhasil disinkronkan!`);
+    if (state.nav === 'profil') render();
+  }
+  return okCount;
 }
 
 </script>
