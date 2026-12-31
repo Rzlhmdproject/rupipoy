@@ -1,5 +1,5 @@
 import type { Env } from '../_middleware';
-import { isValidReceiptKey } from '../_cloudinary';
+import { isValidReceiptKey, signedCloudinaryUrl } from '../_cloudinary';
 
 export const onRequestGet: PagesFunction<Env, any, { userId: string }> = async ({ env, data, request }) => {
   const key = new URL(request.url).searchParams.get('key') || '';
@@ -9,6 +9,6 @@ export const onRequestGet: PagesFunction<Env, any, { userId: string }> = async (
   if (!env.CLOUDINARY_CLOUD_NAME) {
     return Response.json({ error: 'Cloudinary not configured' }, { status: 500 });
   }
-  const url = `https://res.cloudinary.com/${env.CLOUDINARY_CLOUD_NAME}/image/upload/q_auto,f_auto/${key}`;
+  const url = await signedCloudinaryUrl(env, key);
   return Response.redirect(url, 302);
 };

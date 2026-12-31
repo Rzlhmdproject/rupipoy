@@ -26,7 +26,8 @@ export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async 
   const timestamp = String(Math.floor(Date.now() / 1000));
   const folder = `rupipoy/${data.userId}`;
   const publicId = crypto.randomUUID();
-  const sigStr = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}${apiSecret}`;
+  const deliveryType = 'authenticated';
+  const sigStr = `folder=${folder}&public_id=${publicId}&timestamp=${timestamp}&type=${deliveryType}${apiSecret}`;
   const signature = await sha1Hex(sigStr);
 
   const up = new FormData();
@@ -35,6 +36,7 @@ export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async 
   up.append('timestamp', timestamp);
   up.append('folder', folder);
   up.append('public_id', publicId);
+  up.append('type', deliveryType);
   up.append('signature', signature);
 
   const res = await fetch(`https://api.cloudinary.com/v1_1/${cloud}/image/upload`, {
@@ -50,6 +52,6 @@ export const onRequestPost: PagesFunction<Env, any, { userId: string }> = async 
   return Response.json({
     ok: true,
     key: json.public_id,
-    url: json.secure_url
+    url: `/api/receipt?key=${encodeURIComponent(json.public_id)}`
   }, { status: 201 });
 };

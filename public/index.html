@@ -3349,7 +3349,7 @@ const views = {
         
       </section>
       ${cloudMode === 'cloud' && state.role === 'admin' ? `<section class="card list">${row('open-admin', 'shield-check', 'gold', 'Kelola Pendaftar', state.pendingCount > 0 ? `<span class="tag tag-warn num">${state.pendingCount} pending</span>` : `<span class="tag tag-ok">Admin</span>`)}</section>` : ''}
-      ${cloudMode === 'cloud' ? `<section class="card list">${row('cloud-signout', 'log-out', 'rose', 'Keluar akun', `<span class="tag tag-ok">Cloud</span>`)}</section>` : ''}
+      ${cloudMode === 'cloud' ? `<section class="card list">${row('cloud-signout', 'log-out', 'navy', 'Keluar akun', `<span class="tag tag-ok">Cloud</span>`)}${row('delete-account', 'trash', 'rose', 'Hapus akun &amp; data', `<span class="tag tag-bad">Permanen</span>`)}</section>` : ''}
       <p class="xs muted" style="text-align:center">${cloudMode === 'cloud' ? 'Tersinkron ke Neon PostgreSQL &amp; Cloudinary.' : 'Mode lokal — data tersimpan di perangkat ini.'}</p></div>`;
   }
 };
@@ -4445,7 +4445,7 @@ const actions = {
   nav: id => { state.nav = id; persist(); render(true); scrollTo({ top: 0 }); },
   service: id => serviceMap[id](), quick: openQuick, voice: openVoice, history: () => openInsight('riwayat'), export: openExport,
   close: closePanel, 'open-streak': openStreak, itab: openInsight,
-  'edit-profile': openEditProfile, 'tx-detail': openTxDetail, 'open-admin': openAdminPanel, 'pin-settings': openPinSettings,
+  'edit-profile': openEditProfile, 'tx-detail': openTxDetail, 'open-admin': openAdminPanel, 'pin-settings': openPinSettings, 'delete-account': handleDeleteAccount, 'load-more-tx': loadMoreTransactions,
   'add-bill': () => openBillModal(),
   'pay-bill': id => payBill(id),
   'del-bill': id => deleteBill(id),
@@ -5352,7 +5352,7 @@ function openBillModal() {
     const walletId = $('#billWallet').value || state.wallets[0]?.id;
     if (!name || amount <= 0 || !walletId) return toast('Lengkapi data tagihan');
     if (!Array.isArray(state.recurringBills)) state.recurringBills = [];
-    state.recurringBills.push({ id: 'b_' + Date.now(), name, amount, dueDay, walletId, categoryId: 'bills', lastPaidMonth: null });
+    const newBill = { id: 'b_' + Date.now(), name, amount, dueDay, walletId, categoryId: 'bills', lastPaidMonth: null }; state.recurringBills.push(newBill); cloudCall(() => window.RupipoyCloud.saveBill(newBill));
     persist(); closePanel(); render(); toast('Tagihan rutin disimpan');
   };
 }
@@ -5362,13 +5362,14 @@ function payBill(id) {
   if (!b) return;
   if (!confirm(`Tandai "${b.name}" (${rp(b.amount)}) sebagai lunas & catat pengeluaran?`)) return;
   b.lastPaidMonth = MONTH;
+  cloudCall(() => window.RupipoyCloud.updateBill(b.id, MONTH));
   addTx({ type: 'expense', desc: b.name, amount: b.amount, walletId: b.walletId, categoryId: 'bills', source: 'Tagihan Rutin', date: TODAY, time: nowTime() });
   persist(); render(); toast('Tagihan lunas & tercatat!');
 }
 
 function deleteBill(id) {
   if (!confirm('Hapus jadwal tagihan rutin ini?')) return;
-  state.recurringBills = (state.recurringBills || []).filter(x => String(x.id) !== String(id));
+  state.recurringBills = (state.recurringBills || []).filter(x => String(x.id) !== String(id)); cloudCall(() => window.RupipoyCloud.deleteBill(id));
   persist(); render(); toast('Tagihan dihapus');
 }
 
@@ -5450,13 +5451,15 @@ function openDebtModal() {
     const amount = Math.round(+$('#debtAmt').value || 0);
     if (!person || amount <= 0) return toast('Isi nama dan nominal yang valid');
     if (!Array.isArray(state.debts)) state.debts = [];
-    state.debts.push({
+    const newDebt = {
       id: 'd_' + Date.now(), kind, person, amount,
       phone: $('#debtPhone').value.trim(),
       dueDate: $('#debtDue').value || '',
       note: $('#debtNote').value.trim(),
       status: 'open'
-    });
+    };
+    state.debts.push(newDebt);
+    cloudCall(() => window.RupipoyCloud.saveDebt(newDebt));
     ui.debtTab = kind;
     persist(); closePanel(); render(); toast('Catatan disimpan');
   };
@@ -5468,6 +5471,7 @@ function settleDebt(id) {
   const recordTx = confirm(`Tandai catatan ${d.person} (${rp(d.amount)}) lunas?\nKlik OK untuk ikut mencatat ke saldo ${state.wallets[0]?.name || 'dompet utama'}.`);
   if (!recordTx) return;
   d.status = 'paid';
+  cloudCall(() => window.RupipoyCloud.updateDebt(d.id, 'paid'));
   if (state.wallets[0]?.id) {
     addTx({
       type: d.kind === 'piutang' ? 'income' : 'expense',
@@ -5482,7 +5486,7 @@ function settleDebt(id) {
 
 function deleteDebt(id) {
   if (!confirm('Hapus catatan ini?')) return;
-  state.debts = (state.debts || []).filter(x => String(x.id) !== String(id));
+  state.debts = (state.debts || []).filter(x => String(x.id) !== String(id)); cloudCall(() => window.RupipoyCloud.deleteDebt(id));
   persist(); render(); toast('Catatan dihapus');
 }
 
@@ -5523,6 +5527,45 @@ async function flushSyncQueue() {
     if (state.nav === 'profil') render();
   }
   return okCount;
+}
+
+
+async function handleDeleteAccount() {
+  if (!cloudOk()) return toast('Fitur hapus akun khusus akun cloud.');
+  const typed = prompt('PERINGATAN: seluruh transaksi, dompet, budget, tagihan, dan foto struk kamu akan dihapus PERMANEN.\nKetik HAPUS untuk melanjutkan.');
+  if (!typed || typed.trim().toUpperCase() !== 'HAPUS') {
+    if (typed !== null) toast('Dibatalkan — teks konfirmasi tidak sesuai');
+    return;
+  }
+  try {
+    toast('Menghapus data akun...');
+    await window.RupipoyCloud.deleteAccount();
+    try { localStorage.removeItem(STORE_KEY); localStorage.removeItem(PIN_KEY); localStorage.removeItem(PIN_LEN_KEY); localStorage.removeItem(SYNC_Q_KEY); } catch {}
+    if (window.Clerk) await window.Clerk.signOut({ redirectUrl: location.origin + '/' });
+    else location.href = location.origin + '/';
+  } catch (e) {
+    toast('Gagal menghapus akun. Coba lagi.');
+  }
+}
+
+async function loadMoreTransactions() {
+  if (!cloudOk() || !state.transactions.length) return toast('Tidak ada data tambahan.');
+  const oldest = Math.min(...state.transactions.map(t => Number(t.id) || Infinity));
+  if (!Number.isFinite(oldest)) return;
+  try {
+    const res = await window.RupipoyCloud.listTransactionsMore(oldest, 100);
+    const items = Array.isArray(res?.transactions) ? res.transactions : [];
+    const seen = new Set(state.transactions.map(t => String(t.id)));
+    let added = 0;
+    for (const it of items) {
+      if (!seen.has(String(it.id))) { state.transactions.push(it); added++; }
+    }
+    state.hasMoreTx = !!res?.hasMore;
+    persist(); drawList();
+    toast(added ? `${added} transaksi lama dimuat` : 'Semua riwayat sudah ditampilkan');
+  } catch {
+    toast('Gagal memuat riwayat lama.');
+  }
 }
 
 </script>

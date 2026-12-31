@@ -140,3 +140,28 @@ export const onRequestDelete: PagesFunction<Env, any, { userId: string }> = asyn
 
   return Response.json({ ok: true });
 };
+
+export const onRequestGet: PagesFunction<Env, any, { userId: string }> = async ({ env, data, request }) => {
+  const sql = neon(env.DATABASE_URL);
+  const u = new URL(request.url);
+  const limit = Math.min(200, Math.max(1, Number(u.searchParams.get('limit') || 100)));
+  const before = Number(u.searchParams.get('before') || 0);
+  const rows = before > 0
+    ? await sql`
+        SELECT id::int8 AS id, type, description AS desc, amount::int8 AS amount, wallet_id AS "walletId",
+               from_wallet_id AS "fromId", category_id AS "categoryId", goal_id AS "goalId",
+               to_char(tx_date, 'YYYY-MM-DD') AS date, tx_time AS time, source,
+               voucher_saved::int8 AS "voucherSaved", receipt_key AS "receiptKey"
+        FROM transactions WHERE user_id = ${data.userId} AND id < ${before}
+        ORDER BY id DESC LIMIT ${limit + 1}`
+    : await sql`
+        SELECT id::int8 AS id, type, description AS desc, amount::int8 AS amount, wallet_id AS "walletId",
+               from_wallet_id AS "fromId", category_id AS "categoryId", goal_id AS "goalId",
+               to_char(tx_date, 'YYYY-MM-DD') AS date, tx_time AS time, source,
+               voucher_saved::int8 AS "voucherSaved", receipt_key AS "receiptKey"
+        FROM transactions WHERE user_id = ${data.userId}
+        ORDER BY id DESC LIMIT ${limit + 1}`;
+  const hasMore = rows.length > limit;
+  const items = rows.slice(0, limit).map((t: any) => ({ ...t, id: Number(t.id), amount: Number(t.amount), voucherSaved: Number(t.voucherSaved || 0) }));
+  return Response.json({ transactions: items, hasMore });
+};

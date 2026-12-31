@@ -55,10 +55,18 @@ export const onRequestGet: PagesFunction<Env, any, { userId: string }> = async (
                to_char(tx_date, 'YYYY-MM-DD') AS date, tx_time AS time, source,
                voucher_saved::int8 AS "voucherSaved", receipt_key AS "receiptKey"
         FROM transactions WHERE user_id = ${userId}
-        ORDER BY tx_date DESC, tx_time DESC, id DESC LIMIT 500`,
+        ORDER BY tx_date DESC, tx_time DESC, id DESC LIMIT 501`,
     adminFlag ? sql`SELECT COUNT(*)::int AS cnt FROM profiles WHERE status = 'pending'` : Promise.resolve([{ cnt: 0 }])
   ]);
 
+  let billsRows: any[] = [];
+  let debtsRows: any[] = [];
+  try {
+    billsRows = await sql`SELECT id, name, amount::int8 AS amount, due_day AS "dueDay", wallet_id AS "walletId", category_id AS "categoryId", last_paid_month AS "lastPaidMonth" FROM recurring_bills WHERE user_id = ${userId} ORDER BY created_at ASC`;
+    debtsRows = await sql`SELECT id, kind, person, amount::int8 AS amount, to_char(due_date, 'YYYY-MM-DD') AS "dueDate", phone, note, status FROM debts WHERE user_id = ${userId} ORDER BY created_at DESC`;
+  } catch {}
+  const hasMoreTx = txRows.length > 500;
+  const txSliced = txRows.slice(0, 500);
   const budgets: Record<string, number> = {};
   for (const b of budgetsRows) budgets[b.category_id] = Number(b.limit_amt);
 
@@ -77,6 +85,9 @@ export const onRequestGet: PagesFunction<Env, any, { userId: string }> = async (
     wallets: wallets.map(w => ({ ...w, balance: Number(w.balance) })),
     budgets,
     savingsGoals: goals.map(g => ({ ...g, saved: Number(g.saved), target: Number(g.target) })),
-    transactions: txRows.map(t => ({ ...t, id: Number(t.id), amount: Number(t.amount), voucherSaved: Number(t.voucherSaved || 0) }))
+    transactions: txSliced.map(t => ({ ...t, id: Number(t.id), amount: Number(t.amount), voucherSaved: Number(t.voucherSaved || 0) })),
+    hasMoreTx,
+    recurringBills: billsRows.map(b => ({ ...b, amount: Number(b.amount) })),
+    debts: debtsRows.map(d => ({ ...d, amount: Number(d.amount) }))
   });
 };
