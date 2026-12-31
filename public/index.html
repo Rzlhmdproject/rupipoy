@@ -3012,6 +3012,15 @@ window.RupipoyCloud = (() => {
 
 </script>
   <script>
+/* === Hoisted Keys & Sync/PIN Helpers (anti-TDZ) === */
+var PIN_KEY = 'rupipoy_pin_hash_v1';
+var PIN_LEN_KEY = 'rupipoy_pin_len_v1';
+var SYNC_Q_KEY = 'rupipoy_sync_queue_v1';
+function hasAppPin() { try { return !!localStorage.getItem(PIN_KEY); } catch { return false; } }
+function getAppPinLen() { try { return Math.min(6, Math.max(4, +(localStorage.getItem(PIN_LEN_KEY) || 4))); } catch { return 4; } }
+function loadSyncQueue() { try { const q = JSON.parse(localStorage.getItem(SYNC_Q_KEY) || '[]'); return Array.isArray(q) ? q : []; } catch { return []; } }
+function saveSyncQueue(q) { try { localStorage.setItem(SYNC_Q_KEY, JSON.stringify(q)); } catch {} }
+
 /* ================= 1. KONSTANTA ================= */
 const isoDate = d => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
 const TODAY = window.PREVIEW ? '2026-12-29' : isoDate(new Date());   // pratinjau dikunci agar cocok dengan data contoh
@@ -5061,10 +5070,6 @@ document.addEventListener('visibilitychange', () => {
 
 
 /* ================= 10. KUNCI PIN 4-6 DIGIT (APP LOCK — FIXED v25) ================= */
-const PIN_KEY = 'rupipoy_pin_hash_v1';
-const PIN_LEN_KEY = 'rupipoy_pin_len_v1';
-const hasAppPin = () => { try { return !!localStorage.getItem(PIN_KEY); } catch { return false; } };
-const getAppPinLen = () => { try { return Math.min(6, Math.max(4, +(localStorage.getItem(PIN_LEN_KEY) || 4))); } catch { return 4; } };
 async function hashPin(pin) {
   const txt = 'rupipoy_salt_' + pin;
   if (window.crypto?.subtle?.digest) {
@@ -5496,9 +5501,6 @@ window.addEventListener('offline', () => toast('Kamu sedang offline — pencatat
 window.addEventListener('online', () => { if (cloudMode === 'local') toast('Koneksi kembali! Muat ulang untuk sinkronisasi cloud.'); });
 
 /* ================= 12. OFFLINE AUTO-SYNC QUEUE ================= */
-const SYNC_Q_KEY = 'rupipoy_sync_queue_v1';
-const loadSyncQueue = () => { try { const q = JSON.parse(localStorage.getItem(SYNC_Q_KEY) || '[]'); return Array.isArray(q) ? q : []; } catch { return []; } };
-const saveSyncQueue = q => { try { localStorage.setItem(SYNC_Q_KEY, JSON.stringify(q)); } catch {} };
 function enqueueOfflineTx(payload) {
   const q = loadSyncQueue();
   q.push({ payload, queuedAt: Date.now() });
