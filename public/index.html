@@ -3181,6 +3181,126 @@ body {
 :root[data-theme="dark"] .sc-warn-chip { background: #451A03; color: #FCD34D; }
 :root[data-theme="dark"] .sc-item-row.is-doubt { background: #2D210B; border-color: #92400E; }
 :root[data-theme="dark"] .sc-ed-btn[aria-pressed="true"] { background: #F2B93B; color: #171E34; border-color: #F2B93B; }
+
+
+/* === Rupipoy v37: Batik/Megamendung Debit Card Assets === */
+.wallet-card {
+  border-radius: 22px; padding: 18px 18px 16px; color: #FFF5E9;
+  position: relative; overflow: hidden;
+  box-shadow: 0 5px 0 rgba(15,23,42,.26), 0 14px 26px -14px rgba(15,23,42,.52);
+  transition: transform 140ms var(--ease-out);
+  cursor: pointer;
+  border: 1px solid rgba(255, 231, 182, .18);
+}
+.wallet-card.wc-bank { background: linear-gradient(135deg, #243159 0%, #11182D 100%); }
+.wallet-card.wc-ewallet { background: linear-gradient(135deg, #1E6BB0 0%, #0F3B68 100%); }
+.wallet-card.wc-cash { background: linear-gradient(135deg, #D1621F 0%, #7F350B 100%); }
+.wallet-card.wc-emerald { background: linear-gradient(135deg, #167559 0%, #0B3E30 100%); }
+.wallet-card.wc-purple { background: linear-gradient(135deg, #6B3E94 0%, #371B50 100%); }
+.wallet-card.wc-gold { background: linear-gradient(135deg, #C79522 0%, #7D580B 100%); }
+.wallet-card.wc-crimson { background: linear-gradient(135deg, #BD404E 0%, #6D1F29 100%); }
+
+.wc-pattern {
+  position: absolute; inset: 0; pointer-events: none;
+  opacity: .22; mix-blend-mode: screen;
+}
+.wc-pattern svg { width: 100%; height: 100%; display: block; }
+.wc-shine {
+  position: absolute; inset: -40% -20% auto auto; width: 220px; height: 220px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,245,233,.20) 0%, rgba(255,245,233,0) 70%);
+  pointer-events: none;
+}
+.wc-inner { position: relative; z-index: 1; display: flex; flex-direction: column; gap: 12px; }
+.wc-hw { display: flex; align-items: center; gap: 8px; }
+.wc-chip-svg { width: 34px; height: 25px; flex: 0 0 auto; filter: drop-shadow(0 1px 2px rgba(0,0,0,.3)); }
+.wc-nfc-svg { width: 18px; height: 18px; opacity: .88; flex: 0 0 auto; }
+.wc-brand-row { display: flex; align-items: flex-end; justify-content: space-between; gap: 8px; }
+.wc-name {
+  font-size: 13px; font-weight: 800; letter-spacing: .04em;
+  text-transform: uppercase; color: #FDE7B6;
+  text-shadow: 0 1px 2px rgba(0,0,0,.25);
+}
+.wc-type-tag {
+  font-size: 10px; font-weight: 800; letter-spacing: .06em;
+  text-transform: uppercase; padding: 2px 7px; border-radius: 999px;
+  background: rgba(255,255,255,.16); color: #FFF5E9;
+}
+.wc-bal { font-size: 25px; line-height: 1.15; margin-top: 2px; color: #FFFFFF; text-shadow: 0 1px 3px rgba(0,0,0,.22); }
+.wc-dots {
+  font-size: 11px; letter-spacing: .22em; opacity: .68; font-weight: 700;
+  margin-top: -4px;
+}
+
+
+/* === Rupipoy v38: Unique 12-Color Wallet Palette === */
+.wallet-card.wc-teal { background: linear-gradient(135deg, #0E7C86 0%, #07434A 100%); }
+.wallet-card.wc-indigo { background: linear-gradient(135deg, #3D4EA3 0%, #202A5C 100%); }
+.wallet-card.wc-rose { background: linear-gradient(135deg, #C94D7A 0%, #732541 100%); }
+.wallet-card.wc-slate { background: linear-gradient(135deg, #475569 0%, #1E293B 100%); }
+.wallet-card.wc-olive { background: linear-gradient(135deg, #5A7A2C 0%, #2E4114 100%); }
+
+
+/* === Rupipoy v39: Premium 3D Tilt & Holographic Glare === */
+.wallet-card {
+  --rx: 0deg; --ry: 0deg; --gx: 25%; --gy: 15%; --glare-o: 0;
+  transform-style: preserve-3d;
+  transform: perspective(920px) rotateX(var(--rx)) rotateY(var(--ry)) translateZ(0);
+  transition: transform 240ms cubic-bezier(.2,.9,.3,1.2), box-shadow 220ms ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 235, .36),
+    inset 0 -2px 0 rgba(0, 0, 0, .28),
+    0 6px 0 rgba(12, 18, 34, .28),
+    0 20px 36px -14px rgba(12, 18, 34, .56) !important;
+  will-change: transform;
+}
+.wallet-card::before {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; z-index: 2;
+  background: linear-gradient(125deg,
+    rgba(255,255,255,.22) 0%,
+    rgba(255,255,255,.04) 36%,
+    rgba(255,255,255,0) 52%,
+    rgba(253,231,182,.14) 78%,
+    rgba(255,255,255,0) 100%);
+}
+.wallet-card::after {
+  content: '';
+  position: absolute; inset: 0; border-radius: inherit;
+  pointer-events: none; z-index: 3;
+  opacity: var(--glare-o);
+  transition: opacity 200ms ease;
+  background: radial-gradient(circle at var(--gx) var(--gy),
+    rgba(255, 255, 255, .36) 0%,
+    rgba(253, 231, 182, .16) 28%,
+    rgba(255, 255, 255, 0) 64%);
+  mix-blend-mode: overlay;
+}
+.wallet-card.is-tilting {
+  transition: transform 60ms linear, box-shadow 120ms ease;
+  box-shadow:
+    inset 0 1px 0 rgba(255, 250, 235, .44),
+    inset 0 -2px 0 rgba(0, 0, 0, .28),
+    0 10px 0 rgba(12, 18, 34, .24),
+    0 28px 46px -14px rgba(12, 18, 34, .65) !important;
+}
+.wallet-card:active {
+  transform: perspective(920px) rotateX(var(--rx)) rotateY(var(--ry)) scale(.985) translateY(2px);
+}
+.wallet-card .wc-inner {
+  transform: translateZ(18px);
+}
+.wallet-card .wc-chip-svg {
+  filter: drop-shadow(0 2px 4px rgba(0,0,0,.42));
+}
+.wallet-card .wc-name {
+  text-shadow: 0 1px 0 rgba(0,0,0,.35), 0 2px 8px rgba(0,0,0,.22);
+}
+@media (prefers-reduced-motion: reduce) {
+  .wallet-card { transform: none !important; transition: none !important; }
+  .wallet-card::after { display: none; }
+}
 </style>
 </head>
 <body>
@@ -3785,6 +3905,71 @@ const moreServices = [
 ];
 
 /* ================= 6. HALAMAN ================= */
+/* --- Individual Batik / Megamendung Debit Card Assets (v37) --- */
+const WC_CHIP_SVG = `<svg class="wc-chip-svg" viewBox="0 0 36 26" aria-hidden="true">
+  <defs><linearGradient id="wcGold" x1="0" y1="0" x2="1" y2="1"><stop offset="0%" stop-color="#FFF0B8"/><stop offset="50%" stop-color="#E5B035"/><stop offset="100%" stop-color="#B07A12"/></linearGradient></defs>
+  <rect x="1" y="1" width="34" height="24" rx="5" fill="url(#wcGold)" stroke="#8A5E08" stroke-width="1"/>
+  <path d="M1 9h10v8H1M25 9h10v8H25M11 1v24M25 1v24M11 13h14" fill="none" stroke="#8A5E08" stroke-width="1.1" opacity=".75"/>
+</svg>`;
+const WC_NFC_SVG = `<svg class="wc-nfc-svg" viewBox="0 0 24 24" fill="none" stroke="#FFF5E9" stroke-width="2.2" stroke-linecap="round" aria-hidden="true">
+  <path d="M8.5 16.5a6.5 6.5 0 0 1 0-9"/><path d="M12 19a10 10 0 0 1 0-14"/><path d="M15.5 21.5a13.5 13.5 0 0 1 0-19"/>
+</svg>`;
+function wcMotifSvg(kind) {
+  if (kind === 'megamendung') {
+    return `<svg viewBox="0 0 320 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#FDE7B6" stroke-width="2.2">
+        <path d="M190 48c14-18 42-22 58-8 10-14 34-16 48-2 14-8 32-2 38 10"/>
+        <path d="M175 68c18-24 52-28 74-10 14-18 44-20 62-2"/>
+        <path d="M210 130c18-20 46-24 64-8 12-16 38-18 54-2"/>
+        <path d="M192 152c22-24 56-28 80-10 14-16 42-18 60 0"/>
+        <circle cx="242" cy="94" r="14"/><circle cx="242" cy="94" r="6"/>
+        <circle cx="288" cy="108" r="11"/>
+      </g>
+    </svg>`;
+  }
+  if (kind === 'kawung') {
+    return `<svg viewBox="0 0 320 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+      <g fill="none" stroke="#FDE7B6" stroke-width="1.8">
+        ${[210, 250, 290].map(x => [45, 85, 125, 165].map(y =>
+          `<ellipse cx="${x-9}" cy="${y}" rx="9" ry="5"/><ellipse cx="${x+9}" cy="${y}" rx="9" ry="5"/><ellipse cx="${x}" cy="${y-9}" rx="5" ry="9"/><ellipse cx="${x}" cy="${y+9}" rx="5" ry="9"/>`
+        ).join('')).join('')}
+      </g>
+    </svg>`;
+  }
+  return `<svg viewBox="0 0 320 190" preserveAspectRatio="xMaxYMid slice" aria-hidden="true">
+    <g fill="none" stroke="#FDE7B6" stroke-width="2.2">
+      ${[-40, 0, 40, 80, 120, 160].map(o => `<path d="M${170+o} 0 L${320+o} 150 M${185+o} 0 L${335+o} 150"/>`).join('')}
+      ${[30, 80, 130].map(y => `<circle cx="${230 + (y%60)}" cy="${y}" r="8"/>`).join('')}
+    </g>
+  </svg>`;
+}
+const WC_UNIQUE_COLORS = [
+  'wc-bank',     // 1. Deep Navy
+  'wc-ewallet',  // 2. Sapphire Blue
+  'wc-cash',     // 3. Warm Fox Orange
+  'wc-emerald',  // 4. Emerald Green
+  'wc-purple',   // 5. Royal Purple
+  'wc-gold',     // 6. Warm Gold
+  'wc-crimson',  // 7. Crimson Red
+  'wc-teal',     // 8. Teal Cyan
+  'wc-indigo',   // 9. Indigo Blue
+  'wc-rose',     // 10. Rose Berry
+  'wc-olive',    // 11. Olive Green
+  'wc-slate'     // 12. Slate Graphite
+];
+function wcThemeFor(w, idx) {
+  const n = String(w.name || '').toLowerCase();
+  let label = 'Dompet', motif = ['megamendung', 'kawung', 'parang'][idx % 3];
+  if (w.id === 'bank' || /bca|mandiri|bri|bni|bsi|cimb|permata|bank|debit|atm|jago|seabank|blu/.test(n)) {
+    label = 'Bank / ATM'; motif = 'megamendung';
+  } else if (w.id === 'ewallet' || /gopay|ovo|dana|shopee|linkaja|qris|e-?wallet|wallet|sakuku/.test(n)) {
+    label = 'E-Wallet'; motif = 'kawung';
+  } else if (w.id === 'cash' || /tunai|cash|dompet|uang|fisik/.test(n)) {
+    label = 'Tunai'; motif = 'parang';
+  }
+  const cls = WC_UNIQUE_COLORS[idx % WC_UNIQUE_COLORS.length];
+  return { cls, motif, label };
+}
 const views = {
   beranda() {
     const cats = Object.entries(byCategory()).sort((a, b) => b[1] - a[1]), total = spent();
@@ -3887,14 +4072,26 @@ const views = {
     const look = { bank: ['salary', 'navy'], ewallet: ['topup', 'blue'], cash: ['salary', 'fox'] };
     return `<div class="stack">
       <section class="suit row between" style="padding:22px"><div><p class="sm" style="color:var(--peach)">Total semua dompet</p><p class="display num" style="font-size:30px">${hidden(sum(state.wallets, w => w.balance))}</p></div><button class="btn btn-sm btn-accent tap" data-action="quick" data-id="addwallet">${icon('plus')} Dompet</button></section>
-      <div class="cards">${state.wallets.map(w => {
+      <div class="cards">${state.wallets.map((w, idx) => {
         const minus = w.balance < 0;
-        const wcCls = w.id === 'bank' ? 'wc-bank' : w.id === 'ewallet' ? 'wc-ewallet' : w.id === 'cash' ? 'wc-cash' : 'wc-custom';
-        return `<div class="wallet-card ${wcCls} stack-sm" data-action="wallet-hist" data-id="${esc(w.id)}">
-          <div class="row between"><span class="wc-chip" aria-hidden="true"></span><button class="mini-btn tap" data-action="quick" data-id="editwallet:${esc(w.id)}" aria-label="Kelola ${esc(w.name)}">${icon('pencil')}</button></div>
-          <div><p class="xs muted" style="font-weight:700">${esc(w.name)}</p><p class="display num ${minus ? 'neg' : ''}" style="font-size:24px;margin-top:2px">${hidden(w.balance)}</p></div>
-          ${minus ? '<p class="xs" style="color:#FECACA">Saldo minus — sesuaikan dengan saldo asli.</p>' : ''}
-          <div class="flow"><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="adjust:${esc(w.id)}">Sesuaikan</button><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="topup:${esc(w.id)}">Isi / Transfer</button></div>
+        const th = wcThemeFor(w, idx);
+        const tail = String(w.id || '').replace(/\D/g, '').slice(-4).padStart(4, '0');
+        return `<div class="wallet-card ${th.cls}" data-action="wallet-hist" data-id="${esc(w.id)}">
+          <div class="wc-pattern">${wcMotifSvg(th.motif)}</div>
+          <div class="wc-shine" aria-hidden="true"></div>
+          <div class="wc-inner">
+            <div class="row between">
+              <div class="wc-hw">${WC_CHIP_SVG}${WC_NFC_SVG}</div>
+              <div class="row" style="gap:6px"><span class="wc-type-tag">${esc(th.label)}</span><button class="mini-btn tap" data-action="quick" data-id="editwallet:${esc(w.id)}" aria-label="Kelola ${esc(w.name)}">${icon('pencil')}</button></div>
+            </div>
+            <div>
+              <div class="wc-brand-row"><span class="wc-name truncate">${esc(w.name)}</span></div>
+              <p class="display num wc-bal ${minus ? 'neg' : ''}">${hidden(w.balance)}</p>
+            </div>
+            <p class="wc-dots num">•••• &nbsp;•••• &nbsp;•••• &nbsp;${esc(tail)}</p>
+            ${minus ? '<p class="xs" style="color:#FECACA">Saldo minus — sesuaikan dengan saldo asli.</p>' : ''}
+            <div class="flow"><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="adjust:${esc(w.id)}">Sesuaikan</button><button class="btn btn-sm btn-soft tap" data-action="quick" data-id="topup:${esc(w.id)}">Isi / Transfer</button></div>
+          </div>
         </div>`;
       }).join('')}</div></div>`;
   },
@@ -6359,6 +6556,40 @@ async function loadMoreTransactions() {
     toast('Gagal memuat riwayat lama.');
   }
 }
+
+
+/* --- Premium 3D Tilt & Glare for Wallet Cards (v39) --- */
+(function initWallet3D() {
+  if (typeof window === 'undefined' || window.matchMedia?.('(prefers-reduced-motion: reduce)').matches) return;
+  let activeCard = null;
+  const resetCard = el => {
+    if (!el) return;
+    el.classList.remove('is-tilting');
+    el.style.setProperty('--rx', '0deg');
+    el.style.setProperty('--ry', '0deg');
+    el.style.setProperty('--glare-o', '0');
+  };
+  document.addEventListener('pointermove', e => {
+    const card = e.target.closest?.('.wallet-card');
+    if (card !== activeCard) { resetCard(activeCard); activeCard = card; }
+    if (!card) return;
+    const r = card.getBoundingClientRect();
+    if (!r.width || !r.height) return;
+    const px = Math.max(0, Math.min(1, (e.clientX - r.left) / r.width));
+    const py = Math.max(0, Math.min(1, (e.clientY - r.top) / r.height));
+    const rx = ((0.5 - py) * 14).toFixed(2);
+    const ry = ((px - 0.5) * 16).toFixed(2);
+    card.classList.add('is-tilting');
+    card.style.setProperty('--rx', rx + 'deg');
+    card.style.setProperty('--ry', ry + 'deg');
+    card.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+    card.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
+    card.style.setProperty('--glare-o', '1');
+  }, { passive: true });
+  document.addEventListener('pointerup', () => resetCard(activeCard), { passive: true });
+  document.addEventListener('pointercancel', () => resetCard(activeCard), { passive: true });
+  document.addEventListener('pointerleave', () => resetCard(activeCard), { passive: true });
+})();
 
 </script>
 <script>if('serviceWorker' in navigator && (location.protocol==='https:'||location.hostname==='localhost'||location.hostname==='127.0.0.1'))navigator.serviceWorker.register('/sw.js').catch(()=>{});</script>

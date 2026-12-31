@@ -1,4 +1,4 @@
-const CACHE = 'rupipoy-v36';
+const CACHE = 'rupipoy-v39';
 const SHELL = ['/', '/index.html', '/manifest.json', '/cloud-sync.js', '/icon-180.png', '/icon-192.png', '/icon-512.png'];
 const OFFLINE_CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
