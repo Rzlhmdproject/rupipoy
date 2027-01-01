@@ -3833,7 +3833,8 @@ function deleteTxById(id) {
 /* ================= 5. KOMPONEN ================= */
 const icon = n => `<i data-lucide="${n}"></i>`;
 const popAvatar = (lg = false) => `<span class="clean-avatar ${lg ? 'lg' : ''}"><img src="${ASSETS.head}" alt="Avatar Rupipoy"></span>`;
-const fox = (w, mode = '', attrs = '') => `<span class="fox ${mode}" style="width:${w}px" ${attrs}><span class="fox-body"><img src="${ASSETS.fox}" alt="Maskot rubah Rupipoy"><img class="paw" src="${ASSETS.paw}" alt=""></span></span>`;
+const foxSrc = mode => mode === 'cheer' || mode === 'happy' ? (ASSETS.fox_happy || ASSETS.fox) : mode === 'shy' || mode === 'hide' ? (ASSETS.fox_shy || ASSETS.fox) : mode === 'sad' ? (ASSETS.fox_sad || ASSETS.fox) : ASSETS.fox;
+const fox = (w, mode = '', attrs = '') => `<span class="fox ${mode}" style="width:${w}px" ${attrs}><span class="fox-body"><img src="${foxSrc(mode)}" alt="Maskot rubah Rupipoy" style="width:100%;height:auto;display:block;filter:drop-shadow(0 6px 12px rgba(23,30,52,.22))"></span></span>`;
 const refreshIcons = () => { document.querySelectorAll('[data-bicon]').forEach(el => { if (!el.firstChild) el.innerHTML = brandIcon(el.dataset.bicon); }); window.lucide?.createIcons(); };
 const bar = (p, color) => `<div class="bar"><i style="width:${p}%;${color ? `--c:${color}` : ''}"></i></div>`;
 const walletOptions = (selectedId, includeNone = false) => `${includeNone ? `<option value="" ${!selectedId ? 'selected' : ''}>Top up eksternal (tidak potong dompet lain)</option>` : ''}${state.wallets.map(w => `<option value="${esc(w.id)}" ${w.id === selectedId ? 'selected' : ''}>${esc(w.name)} (${hidden(w.balance)})</option>`).join('')}`;
@@ -3979,7 +3980,7 @@ const views = {
     const cfDelta = (prevT.exp > 0 || prevT.inc > 0) && prevNet !== 0 ? Math.round(((netNow - prevNet) / Math.abs(prevNet)) * 100) : null;
     return `<div class="home"><div class="col">${pwaBannerHtml()}${smartAlertHtml()}
       <section class="suit wallet o1">
-        ${fox(132, 'peek', 'data-action="hop"')}
+        ${fox(132, state.hideBalance ? 'shy' : 'peek', 'data-action="hop"')}
         <button class="strap tap" data-action="toggle-balance" aria-label="${state.hideBalance ? 'Tampilkan' : 'Sembunyikan'} saldo"><i>${icon(state.hideBalance ? 'eye-off' : 'eye')}</i><span>${state.hideBalance ? 'Lihat' : 'Tutup'}</span></button>
         <div class="wallet-top"><p class="sm" style="color:var(--peach)">Total saldo</p>
         <p class="display num amount" id="balance">${hidden(sum(state.wallets, w => w.balance))}</p>
@@ -4118,7 +4119,7 @@ const views = {
       <p class="xs muted" style="text-align:center">${cloudMode === 'cloud' ? 'Tersinkron ke Neon PostgreSQL &amp; Cloudinary.' : 'Mode lokal — data tersimpan di perangkat ini.'}${qn > 0 ? ` • ${qn} antrean offline` : ''}</p></div>`;
   }
 };
-const emptyState = (text, btnLabel = '', action = '', id = '') => `<div class="empty">${fox(88)}<p class="sm muted">${text}</p>${btnLabel && action ? `<button type="button" class="btn btn-sm btn-primary tap" data-action="${action}"${id ? ` data-id="${esc(id)}"` : ''}>${btnLabel}</button>` : ''}</div>`;
+const emptyState = (text, btnLabel = '', action = '', id = '', mood = '') => `<div class="empty">${fox(96, mood)}<p class="sm muted">${text}</p>${btnLabel && action ? `<button type="button" class="btn btn-sm btn-primary tap" data-action="${action}"${id ? ` data-id="${esc(id)}"` : ''}>${btnLabel}</button>` : ''}</div>`;
 
 function updateGreeting() {
   const av = $('#topAvatar'); if (av && !av.firstChild) av.innerHTML = popAvatar(false);
@@ -4385,7 +4386,7 @@ function drawList() {
   const hs = $('#histSummary');
   if (hs) hs.innerHTML = `<span>${list.length} transaksi</span><span><b class="pos">+${state.hideBalance ? '•••' : rpShort(fIn)}</b> &nbsp; <b class="neg">-${state.hideBalance ? '•••' : rpShort(fOut)}</b></span>`;
   if (!list.length) {
-    $('#txList').innerHTML = emptyState('Tidak ada transaksi yang cocok. Coba kata lain atau ubah filter bulan.');
+    $('#txList').innerHTML = emptyState('Tidak ada transaksi yang cocok. Coba kata lain atau ubah filter bulan.', '', '', '', 'sad');
   } else if (ui.histSort === 'amount') {
     $('#txList').innerHTML = list.map(t => txRow(t, { deletable: true, clickable: true })).join('');
   } else {
@@ -4407,7 +4408,7 @@ function drawList() {
 /* --- Voucher & Streak --- */
 function openVoucher() {
   const v = vouchers(), saved = sum(v, t => t.voucherSaved), paid = sum(v, t => t.amount), cut = pct(saved, saved + paid);
-  openPanel('Hemat voucher', `<div class="stack"><section class="suit row" style="padding:22px"><div class="grow"><p class="sm" style="color:var(--peach)">Hemat dari ${v.length} voucher</p><p class="display num" style="font-size:32px">${hidden(saved)}</p><p class="xs num">${state.hideBalance ? '•••• jadi ••••' : `${rp(saved + paid)} jadi ${rp(paid)}`}</p></div>${fox(92)}</section>
+  openPanel('Hemat voucher', `<div class="stack"><section class="suit row" style="padding:22px"><div class="grow"><p class="sm" style="color:var(--peach)">Hemat dari ${v.length} voucher</p><p class="display num" style="font-size:32px">${hidden(saved)}</p><p class="xs num">${state.hideBalance ? '•••• jadi ••••' : `${rp(saved + paid)} jadi ${rp(paid)}`}</p></div>${fox(96, 'happy')}</section>
     <div class="card stack-sm"><h2 class="h">Harga asli terpotong ${cut}%</h2>${bar(cut, 'var(--success)')}</div>
     <div class="card list">${v.map(t => txRow(t)).join('') || emptyState('Belum ada voucher. Scan struk berdiskon untuk mulai menghitung.')}</div></div>`, { tall: true });
 }
@@ -6210,7 +6211,7 @@ function showPinOverlay({ mode = 'unlock', targetLen = getAppPinLen(), onSuccess
   const draw = () => {
     ov.innerHTML = `
       <img class="pin-fox" src="${ASSETS.head}" alt="Rupipoy">
-      <div class="pin-title">${titleText()}</div>
+      <div style="margin-bottom:4px">${fox(86, errText ? 'sad' : 'shy')}</div><div class="pin-title">${titleText()}</div>
       <div class="pin-sub">${subText()}</div>
       <div class="pin-err" id="pinErr">${esc(errText)}</div>
       <div class="pin-dots" id="pinDots">${Array.from({ length: len }, (_, i) => `<i class="pin-dot ${i < buf.length ? 'filled' : ''}"></i>`).join('')}</div>
