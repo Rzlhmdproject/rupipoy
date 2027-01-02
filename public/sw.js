@@ -1,5 +1,9 @@
-const CACHE = 'rupipoy-v43';
-const SHELL = ['/', '/index.html', '/manifest.json', '/cloud-sync.js', '/icon-180.png', '/icon-192.png', '/icon-512.png'];
+const CACHE = 'rupipoy-v55';
+const SHELL = [
+  '/', '/index.html', '/tokens.css', '/components.css',
+  '/assets.js', '/app.js', '/cloud-sync.js',
+  '/manifest.json', '/icon-180.png', '/icon-192.png', '/icon-512.png'
+];
 const OFFLINE_CDN_HOSTS = ['cdn.jsdelivr.net', 'fonts.googleapis.com', 'fonts.gstatic.com'];
 
 self.addEventListener('install', e => {

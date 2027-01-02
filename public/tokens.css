@@ -1,0 +1,46 @@
+/* Rupipoy Design Tokens — "Rubah Sang Akuntan"
+   Diturunkan dari maskot: bulu oranye, jas navy bergaris, dasi marun, koin emas, bulu krem. */
+:root {
+  /* Brand */
+  --navy-900: #171E34;
+  --navy-700: #27324F;   /* Primary: jas */
+  --navy-50:  #E9ECF4;
+  --peach:    #FFD2AE;
+  --fox:      #A6480B;   /* Secondary: oranye gelap, aman untuk teks */
+  --fox-500:  #EF7D22;   /* Oranye bulu: isian, selalu dengan teks gelap */
+  --fox-100:  #FDE8D7;
+  --tie:      #7E2B3A;   /* Dasi */
+  --gold:     #F2B93B;   /* Accent: koin */
+  --gold-100: #FCEFC9;
+  --cream:    #FFF5E9;
+
+  /* Neutral */
+  --canvas:  #F8F4F0;
+  --surface: #FFFFFF;
+  --sunken:  #F0EBE6;
+  --line:    #E8E0D9;
+  --ink:     #1D2033;
+  --muted:   #5F5F70;
+
+  /* Semantic */
+  --success: #17704A;  --success-bg: #E3F2E9;
+  --warning: #815300;  --warning-bg: #FCEFC9;
+  --danger:  #B3261E;  --danger-bg:  #FBE6E4;
+
+  /* Type */
+  --font-display: 'Bricolage Grotesque', 'Plus Jakarta Sans', system-ui, sans-serif;
+  --font-body: 'Plus Jakarta Sans', system-ui, sans-serif;
+
+  /* Radius */
+  --r-sm: 8px; --r-md: 12px; --r-lg: 20px; --r-xl: 28px; --r-pill: 999px;
+
+  /* Elevation */
+  --e1: 0 1px 2px rgba(29,32,51,.06);
+  --e2: 0 10px 24px -14px rgba(29,32,51,.22);
+  --e3: 0 24px 48px -20px rgba(23,30,52,.45);
+
+  /* Motion */
+  --t-fast: 120ms; --t-base: 220ms; --t-slow: 420ms;
+  --ease-out: cubic-bezier(.2,.8,.2,1);
+  --ease-spring: cubic-bezier(.34,1.45,.64,1);
+}
