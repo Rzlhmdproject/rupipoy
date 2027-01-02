@@ -5311,3 +5311,15 @@ body {
   background: #222C49;
   border-color: #F2B93B;
 }
+
+
+/* === Rupipoy v56: Seamless iOS/Android Status Bar & Safe-Area Fix === */
+html {
+  background: #F6F1EA !important;
+}
+:root[data-theme="dark"] html {
+  background: #0F1422 !important;
+}
+.topbar {
+  background: transparent !important;
+}

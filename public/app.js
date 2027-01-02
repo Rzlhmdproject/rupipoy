@@ -289,7 +289,7 @@ function applyTheme(t) {
   const mode = t === 'dark' ? 'dark' : 'light';
   document.documentElement.dataset.theme = mode;
   const meta = document.querySelector('meta[name="theme-color"]');
-  if (meta) meta.setAttribute('content', mode === 'dark' ? '#0E1322' : '#27324F');
+  if (meta) meta.setAttribute('content', mode === 'dark' ? '#0F1422' : '#F6F1EA');
   const btn = document.getElementById('themeToggleBtn');
   if (btn) {
     btn.setAttribute('aria-label', mode === 'dark' ? 'Aktifkan mode terang' : 'Aktifkan mode gelap');

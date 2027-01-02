@@ -1,4 +1,4 @@
-const CACHE = 'rupipoy-v55';
+const CACHE = 'rupipoy-v56';
 const SHELL = [
   '/', '/index.html', '/tokens.css', '/components.css',
   '/assets.js', '/app.js', '/cloud-sync.js',
