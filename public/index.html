@@ -3301,6 +3301,131 @@ body {
   .wallet-card { transform: none !important; transition: none !important; }
   .wallet-card::after { display: none; }
 }
+
+
+/* === Rupipoy v42: Complete Layout & Visual Bug Fixes === */
+
+/* Fix 1: Prevent hero shimmer beam bleeding outside .suit.wallet (overflow: visible) */
+.suit.wallet::after {
+  content: none !important;
+  display: none !important;
+  animation: none !important;
+}
+
+/* Fix 2: Clean fox peek positioning & zero collision with Smart Alert / PWA Banner / Tutup Strap */
+.home { gap: 14px !important; }
+.suit.wallet {
+  margin-top: 62px !important;
+  padding: 20px 18px 18px !important;
+  border-radius: 22px !important;
+}
+.wallet-top { padding-right: 102px !important; min-width: 0; }
+.wallet .amount { font-size: clamp(25px, 7.2vw, 34px) !important; margin: 4px 0 6px !important; }
+.suit.wallet .peek {
+  position: absolute !important;
+  width: 108px !important;
+  right: 10px !important;
+  top: -72px !important;
+  z-index: 4 !important;
+  pointer-events: auto !important;
+}
+.suit.wallet .peek img {
+  width: 100% !important;
+  height: auto !important;
+  display: block !important;
+}
+.suit.wallet .strap {
+  position: absolute !important;
+  right: -2px !important;
+  top: 46px !important;
+  height: 36px !important;
+  padding: 0 12px 0 8px !important;
+  z-index: 8 !important;
+}
+.smart-alert, .pwa-banner {
+  position: relative;
+  z-index: 10;
+  margin-bottom: 12px;
+}
+
+/* Fix 3: Restore clean compact button sizes (undo oversized 44px blow-up inside cards) */
+.mini-btn {
+  width: 32px !important; height: 32px !important;
+  min-width: 32px !important; min-height: 32px !important;
+  padding: 0 !important;
+}
+.pwa-x {
+  width: 30px !important; height: 30px !important;
+  min-width: 30px !important; min-height: 30px !important;
+  padding: 0 !important;
+}
+.icon-btn {
+  width: 38px !important; height: 38px !important;
+  min-width: 38px !important; min-height: 38px !important;
+  padding: 0 !important;
+}
+@media (pointer: coarse) {
+  .mini-btn { min-width: 34px !important; min-height: 34px !important; width: 34px !important; height: 34px !important; }
+  .pwa-x { min-width: 32px !important; min-height: 32px !important; width: 32px !important; height: 32px !important; }
+  .icon-btn { min-width: 38px !important; min-height: 38px !important; width: 38px !important; height: 38px !important; }
+}
+
+/* Fix 4: Clean single cohesive .wallet-card layout (no conflicting translateZ clipping) */
+.wallet-card {
+  padding: 16px 16px 14px !important;
+  border-radius: 20px !important;
+  overflow: hidden !important;
+  display: block !important;
+}
+.wallet-card .wc-inner {
+  position: relative; z-index: 2;
+  display: flex; flex-direction: column; gap: 10px;
+  transform: none !important;
+}
+.wallet-card .wc-bal {
+  font-size: 23px !important; line-height: 1.15 !important; margin: 2px 0 0 !important;
+}
+.wallet-card .wc-dots {
+  font-size: 11px !important; letter-spacing: .18em !important; margin: 0 !important;
+}
+.wallet-card .flow {
+  gap: 8px !important; margin-top: 2px !important;
+}
+.wallet-card .flow .btn {
+  height: 36px !important; font-size: 12.5px !important; padding: 0 10px !important;
+  white-space: nowrap !important;
+}
+.wallet-card .mini-btn {
+  border-radius: 10px !important;
+  border: 0 !important;
+}
+
+/* Fix 5: Clean Rencana sub-tabs on narrow phones (no text wrapping) */
+.plan-tabs button {
+  font-size: 12px !important;
+  padding: 0 4px !important;
+  white-space: nowrap !important;
+  gap: 4px !important;
+}
+
+/* Fix 6: Consistent Fox sizing in Empty states, Streak, Voucher, Voice, Scanner */
+.empty { padding: 24px 16px !important; }
+.empty .fox { width: 92px !important; margin: 0 auto 8px !important; }
+.empty p { max-width: 280px; margin: 0 auto; line-height: 1.45; }
+.streak .fox { width: 78px !important; flex: none !important; }
+.celebrate .fox { width: 170px !important; margin: 0 auto 12px !important; }
+.vs-mascot-halo .fox { width: 88px !important; margin: 0 auto !important; }
+.sc-empty-cam .fox { width: 92px !important; margin: 0 auto !important; }
+
+/* Fix 7: Clean balanced card padding & alignment across all tabs */
+.card { border-radius: 18px; }
+.goal-v2 { padding: 14px 15px !important; }
+.goal-v2-top { display: flex; align-items: center; gap: 12px; }
+.bill-card { padding: 14px 15px !important; }
+.debt-summary { padding: 14px 16px !important; border-radius: 16px !important; }
+.cf-pill { margin-top: 4px !important; margin-bottom: 6px !important; }
+.topbar { padding: 10px 0 6px !important; gap: 10px !important; }
+.topbar .clean-avatar { width: 40px !important; height: 40px !important; }
 </style>
 </head>
 <body>
